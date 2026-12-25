@@ -3,6 +3,15 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { initializeLocalApp } from './services/initialization.service'
+import {
+  connectWhatsApp,
+  deleteDocument,
+  disconnectWhatsApp,
+  getDocumentDataUrl,
+  getWhatsAppStatus,
+  listIncomingDocuments,
+  recordPrintJob
+} from './services/whatsapp.service'
 
 let initializationStatus: ReturnType<typeof initializeLocalApp> | null = null
 let initializationError: string | null = null
@@ -84,6 +93,59 @@ app.whenReady().then(() => {
       error: initializationError
     }
   })
+
+  ipcMain.handle('whatsapp:connect', () => connectWhatsApp())
+  ipcMain.handle('whatsapp:disconnect', () => disconnectWhatsApp())
+  ipcMain.handle('whatsapp:status', () => getWhatsAppStatus())
+  ipcMain.handle('documents:list', () => listIncomingDocuments())
+  ipcMain.handle('documents:delete', (_event, documentId: number) => deleteDocument(documentId))
+  ipcMain.handle(
+    'documents:get-data-url',
+    (_event, filePath: string, mimeType: string | null) => getDocumentDataUrl(filePath, mimeType)
+  )
+  ipcMain.handle(
+    'documents:print',
+    async (
+      _event,
+      payload: {
+        documentId: number
+        filePath: string
+        mimeType: string | null
+        copies: number
+        landscape: boolean
+        color: boolean
+      }
+    ) => {
+      const dataUrl = getDocumentDataUrl(payload.filePath, payload.mimeType)
+      const printWin = new BrowserWindow({
+        show: false,
+        webPreferences: { sandbox: true }
+      })
+      await printWin.loadURL(dataUrl)
+      return new Promise<{ success: boolean; error?: string }>((resolve) => {
+        printWin.webContents.print(
+          {
+            silent: false,
+            printBackground: true,
+            copies: Math.max(1, payload.copies || 1),
+            landscape: Boolean(payload.landscape),
+            color: Boolean(payload.color)
+          },
+          (success, failureReason) => {
+            if (!printWin.isDestroyed()) {
+              printWin.close()
+            }
+            if (success) {
+              recordPrintJob(payload.documentId, payload.copies || 1)
+              resolve({ success: true })
+            } else {
+              resolve({ success: false, error: failureReason || 'Print cancelled.' })
+            }
+          }
+        )
+      })
+    }
+  )
 
   createWindow()
 

@@ -125,3 +125,63 @@ export function clearAuthSession(): void {
   window.localStorage.removeItem(SESSION_KEY)
   window.sessionStorage.removeItem(SESSION_KEY)
 }
+
+export interface SubscriptionStatus {
+  active: boolean
+  plan_name: string
+  amount_inr: number
+  status: string
+  expires_at: string | null
+  days_remaining: number
+}
+
+export interface CreateOrderResponse {
+  order_id: string
+  amount_paise: number
+  currency: string
+  key_id: string
+  shop_name: string
+}
+
+export interface VerifyPaymentPayload {
+  razorpay_order_id: string
+  razorpay_payment_id: string
+  razorpay_signature: string
+}
+
+export interface VerifyPaymentResponse {
+  success: boolean
+  message: string
+  subscription: SubscriptionStatus
+}
+
+export async function getSubscriptionStatus(token: string): Promise<SubscriptionStatus> {
+  const response = await fetch(`${API_BASE_URL}/api/subscription/status`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` }
+  })
+  const data = (await response.json().catch(() => ({}))) as { detail?: string } & SubscriptionStatus
+  if (!response.ok) {
+    throw new Error(data.detail || 'Unable to fetch subscription status.')
+  }
+  return data
+}
+
+export function createSubscriptionOrder(token: string): Promise<CreateOrderResponse> {
+  return postJson<Record<string, never>, CreateOrderResponse>(
+    '/api/subscription/create-order',
+    {},
+    token
+  )
+}
+
+export function verifySubscriptionPayment(
+  payload: VerifyPaymentPayload,
+  token: string
+): Promise<VerifyPaymentResponse> {
+  return postJson<VerifyPaymentPayload, VerifyPaymentResponse>(
+    '/api/subscription/verify-payment',
+    payload,
+    token
+  )
+}

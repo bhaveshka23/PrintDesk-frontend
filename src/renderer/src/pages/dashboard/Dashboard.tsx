@@ -1,17 +1,29 @@
-import { useState, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import {
+  CheckCircle2,
   CreditCard,
   FileText,
   History,
   Inbox,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Printer,
+  QrCode,
   Settings,
+  Trash2,
   Users
 } from 'lucide-react'
+import type { IncomingDocumentRecord, WhatsAppStatusPayload } from '../../../../preload/index.d'
 import printDeskLogo from '../../assets/printdesk-logo.png'
-import { clearAuthSession, getAuthSession } from '../../services/authApi'
+import PrintPreviewModal from '../../components/PrintPreviewModal'
+import SubscriptionGate from '../../components/SubscriptionGate'
+import {
+  clearAuthSession,
+  getAuthSession,
+  getSubscriptionStatus,
+  type SubscriptionStatus
+} from '../../services/authApi'
 
 interface DashboardProps {
   onLogout: () => void
@@ -37,16 +49,64 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: typeof LayoutDashboard }
 ]
 
 function Dashboard({ onLogout }: DashboardProps): ReactElement {
-  const [activeNav, setActiveNav] = useState<NavSection>('overview')
-  const session = getAuthSession()
+  const [activeNav, setActiveNav] = useState<NavSection>('incoming')
+  const [subscription, setSubscription] = useState<SubscriptionStatus | null>(null)
+  const [subLoading, setSubLoading] = useState(true)
+  const [waStatus, setWaStatus] = useState<WhatsAppStatusPayload>({ state: 'disconnected' })
+  const [documents, setDocuments] = useState<IncomingDocumentRecord[]>([])
+  const [previewDoc, setPreviewDoc] = useState<IncomingDocumentRecord | null>(null)
 
+  const session = getAuthSession()
   const shopName = session?.shop?.shop_name ?? 'Your Printing Shop'
   const ownerName = session?.shop?.owner_name ?? session?.user.name ?? 'Shop Owner'
+
+  useEffect(() => {
+    if (!session?.access_token) {
+      setSubLoading(false)
+      return
+    }
+    getSubscriptionStatus(session.access_token)
+      .then((status) => setSubscription(status))
+      .catch(() => setSubscription(null))
+      .finally(() => setSubLoading(false))
+  }, [session?.access_token])
+
+  useEffect(() => {
+    window.api.whatsapp.getStatus().then(setWaStatus).catch(() => {})
+    window.api.documents.list().then(setDocuments).catch(() => {})
+
+    const unsubStatus = window.api.whatsapp.onStatusChange((next) => {
+      setWaStatus(next)
+    })
+    const unsubDoc = window.api.whatsapp.onNewDocument((doc) => {
+      setDocuments((prev) => [doc, ...prev])
+    })
+
+    return () => {
+      unsubStatus()
+      unsubDoc()
+    }
+  }, [])
 
   function handleLogout(): void {
     clearAuthSession()
     onLogout()
   }
+
+  function handlePrinted(documentId: number): void {
+    setDocuments((prev) =>
+      prev.map((d) => (d.id === documentId ? { ...d, status: 'printed' } : d))
+    )
+  }
+
+  async function handleDeleteDocument(documentId: number): Promise<void> {
+    await window.api.documents.delete(documentId)
+    setDocuments((prev) => prev.filter((d) => d.id !== documentId))
+  }
+
+  const pendingDocs = documents.filter((d) => d.status === 'pending')
+  const printedDocs = documents.filter((d) => d.status === 'printed')
+  const isSubscribed = Boolean(subscription?.active)
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#f7f7f7] text-[#1c1c1c]">
@@ -59,27 +119,27 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
             src={printDeskLogo}
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight">PrintDesk</p>
-            <p className="truncate text-[11px] text-[#a7a7a7]">{shopName}</p>
+            <p className="truncate text-sm font-semibold">{shopName}</p>
+            <p className="truncate text-[11px] text-[#a3a3a3]">{ownerName}</p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        <nav className="flex-1 space-y-1 p-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const isActive = activeNav === item.id
             return (
               <button
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition ${
                   isActive
                     ? 'bg-white text-[#1c1c1c]'
-                    : 'text-[#c4c4c4] hover:bg-[#2a2a2a] hover:text-white'
+                    : 'text-[#d4d4d4] hover:bg-[#2a2a2a] hover:text-white'
                 }`}
                 key={item.id}
                 onClick={() => setActiveNav(item.id)}
                 type="button"
               >
-                <Icon aria-hidden="true" size={16} />
+                <Icon size={16} />
                 <span>{item.label}</span>
               </button>
             )
@@ -88,196 +148,282 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
 
         <div className="border-t border-[#2e2e2e] p-3">
           <button
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[13px] font-medium text-[#c4c4c4] transition-colors hover:bg-[#2a2a2a] hover:text-white"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-[#d4d4d4] transition hover:bg-[#2a2a2a] hover:text-white"
             onClick={handleLogout}
             type="button"
           >
-            <LogOut aria-hidden="true" size={16} />
-            <span>Logout</span>
+            <LogOut size={16} />
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#e5e5e5] bg-white px-6">
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <header className="flex items-center justify-between border-b border-[#e5e5e5] bg-white px-6 py-4">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-[#1c1c1c]">
-              {NAV_ITEMS.find((item) => item.id === activeNav)?.label}
+            <h1 className="text-lg font-semibold text-[#1c1c1c]">
+              {NAV_ITEMS.find((i) => i.id === activeNav)?.label}
             </h1>
+            <p className="text-xs text-[#666666]">
+              {isSubscribed
+                ? `Active Plan • ${subscription?.days_remaining ?? 0} days remaining`
+                : 'Subscription inactive — Recharge ₹400/month to unlock'}
+            </p>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="rounded-full border border-[#1c1c1c] px-3 py-1 text-[11px] font-semibold text-[#1c1c1c]">
-              Trial Active · 30 Days Left
-            </span>
-            <span className="text-xs font-medium text-[#555]">{ownerName}</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 rounded-full border border-[#e5e5e5] bg-[#fafafa] px-3 py-1.5 text-xs">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    waStatus.state === 'ready'
+                      ? 'bg-emerald-500'
+                      : waStatus.state === 'qr' || waStatus.state === 'connecting'
+                        ? 'bg-amber-500'
+                        : 'bg-neutral-400'
+                  }`}
+                />
+                <span className="font-medium text-[#333333]">
+                  WhatsApp:{' '}
+                  {waStatus.state === 'ready'
+                    ? 'Connected'
+                    : waStatus.state === 'qr'
+                      ? 'Scan QR'
+                      : waStatus.state === 'connecting'
+                        ? 'Connecting...'
+                        : 'Disconnected'}
+                </span>
+              </div>
           </div>
         </header>
 
         <main className="flex-1 overflow-y-auto p-6">
-          {activeNav === 'overview' && (
-            <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  { label: 'Incoming Documents', value: '0', note: 'Awaiting customer assignment' },
-                  { label: 'Active Print Queue', value: '0', note: 'Pending & printing jobs' },
-                  { label: 'Completed Today', value: '0', note: 'Confirmed by printer' },
-                  { label: 'Subscription Plan', value: '30-Day Trial', note: '₹500/month after trial' }
-                ].map((stat) => (
-                  <div
-                    className="rounded-lg border border-[#e5e5e5] bg-white p-5"
-                    key={stat.label}
-                  >
-                    <p className="text-xs font-medium text-[#666]">{stat.label}</p>
-                    <p className="mt-2 text-2xl font-semibold tracking-tight text-[#1c1c1c]">
-                      {stat.value}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#888]">{stat.note}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid gap-6 lg:grid-cols-2">
-                <section className="rounded-lg border border-[#e5e5e5] bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-[#1c1c1c]">Document Intake</h2>
-                    <button
-                      className="text-xs font-medium text-[#1c1c1c] underline underline-offset-2"
-                      onClick={() => setActiveNav('incoming')}
-                      type="button"
-                    >
-                      Open Workspace
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs leading-5 text-[#666]">
-                    Incoming PDFs and images from WhatsApp or manual import appear here for
-                    preview and customer token assignment.
-                  </p>
-                  <div className="mt-4 flex items-center gap-3 rounded-md border border-dashed border-[#d4d4d4] bg-[#fafafa] p-4 text-xs text-[#666]">
-                    <FileText aria-hidden="true" size={18} />
-                    <span>No incoming documents yet. Configure an intake source in Settings.</span>
-                  </div>
-                </section>
-
-                <section className="rounded-lg border border-[#e5e5e5] bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-[#1c1c1c]">Print Queue</h2>
-                    <button
-                      className="text-xs font-medium text-[#1c1c1c] underline underline-offset-2"
-                      onClick={() => setActiveNav('queue')}
-                      type="button"
-                    >
-                      View Queue
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs leading-5 text-[#666]">
-                    Track pending, submitted, printing, completed, and failed jobs across your
-                    connected local printers.
-                  </p>
-                  <div className="mt-4 flex items-center gap-3 rounded-md border border-dashed border-[#d4d4d4] bg-[#fafafa] p-4 text-xs text-[#666]">
-                    <Printer aria-hidden="true" size={18} />
-                    <span>Print queue is empty.</span>
-                  </div>
-                </section>
-              </div>
+          {subLoading ? (
+            <div className="flex h-64 items-center justify-center text-sm text-[#666666]">
+              Checking subscription status...
             </div>
-          )}
-
-          {activeNav === 'incoming' && (
-            <div className="rounded-lg border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-base font-semibold text-[#1c1c1c]">Incoming Documents</h2>
-              <p className="mt-1 text-xs text-[#666]">
-                Receive customer PDFs and images, preview them locally, and associate them with a
-                customer or queue token.
-              </p>
-              <div className="mt-6 rounded-md border border-dashed border-[#d4d4d4] bg-[#fafafa] p-10 text-center text-xs text-[#666]">
-                No documents in the intake queue.
-              </div>
-            </div>
-          )}
-
-          {activeNav === 'customers' && (
-            <div className="rounded-lg border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-base font-semibold text-[#1c1c1c]">Customers &amp; Queue Tokens</h2>
-              <p className="mt-1 text-xs text-[#666]">
-                Issue short counter tokens (e.g. P-024) and group multiple documents per customer.
-              </p>
-              <div className="mt-6 rounded-md border border-dashed border-[#d4d4d4] bg-[#fafafa] p-10 text-center text-xs text-[#666]">
-                No active customer tokens.
-              </div>
-            </div>
-          )}
-
-          {activeNav === 'queue' && (
-            <div className="rounded-lg border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-base font-semibold text-[#1c1c1c]">Print Queue</h2>
-              <p className="mt-1 text-xs text-[#666]">
-                Manage copies, page range, paper size, colour/grayscale, and printer submission.
-              </p>
-              <div className="mt-6 rounded-md border border-dashed border-[#d4d4d4] bg-[#fafafa] p-10 text-center text-xs text-[#666]">
-                No print jobs in queue.
-              </div>
-            </div>
-          )}
-
-          {activeNav === 'history' && (
-            <div className="rounded-lg border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-base font-semibold text-[#1c1c1c]">Print History</h2>
-              <p className="mt-1 text-xs text-[#666]">
-                Review completed, failed, and cancelled print jobs.
-              </p>
-              <div className="mt-6 rounded-md border border-dashed border-[#d4d4d4] bg-[#fafafa] p-10 text-center text-xs text-[#666]">
-                No print history recorded yet.
-              </div>
-            </div>
-          )}
-
-          {activeNav === 'subscription' && (
-            <div className="max-w-2xl rounded-lg border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-base font-semibold text-[#1c1c1c]">Subscription &amp; Billing</h2>
-              <p className="mt-1 text-xs text-[#666]">
-                30-day free trial, followed by ₹500 per month per shop.
-              </p>
-              <div className="mt-5 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-[#1c1c1c]">Current Status: Trial Active</p>
-                    <p className="mt-1 text-[11px] text-[#666]">
-                      All document preview, intake, and printing features are enabled during your
-                      30-day trial.
-                    </p>
+          ) : (
+            <>
+              {activeNav === 'overview' && (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl border border-[#e5e5e5] bg-white p-5">
+                    <p className="text-xs text-[#666666]">Pending Documents</p>
+                    <p className="mt-2 text-2xl font-bold">{pendingDocs.length}</p>
                   </div>
-                  <span className="rounded bg-[#1c1c1c] px-2.5 py-1 text-[11px] font-semibold text-white">
-                    ₹500 / mo
-                  </span>
+                  <div className="rounded-xl border border-[#e5e5e5] bg-white p-5">
+                    <p className="text-xs text-[#666666]">Printed Today</p>
+                    <p className="mt-2 text-2xl font-bold">{printedDocs.length}</p>
+                  </div>
+                  <div className="rounded-xl border border-[#e5e5e5] bg-white p-5">
+                    <p className="text-xs text-[#666666]">WhatsApp Status</p>
+                    <p className="mt-2 text-lg font-semibold capitalize">{waStatus.state}</p>
+                  </div>
                 </div>
-              </div>
-            </div>
-          )}
+              )}
 
-          {activeNav === 'settings' && (
-            <div className="max-w-2xl rounded-lg border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-base font-semibold text-[#1c1c1c]">Shop &amp; App Settings</h2>
-              <div className="mt-4 space-y-3 text-xs text-[#555]">
-                <p>
-                  <strong className="text-[#1c1c1c]">Shop Name:</strong> {shopName}
-                </p>
-                <p>
-                  <strong className="text-[#1c1c1c]">Owner:</strong> {ownerName}
-                </p>
-                <p>
-                  <strong className="text-[#1c1c1c]">Account Email:</strong>{' '}
-                  {session?.user.email ?? '—'}
-                </p>
-                <p>
-                  <strong className="text-[#1c1c1c]">Local Storage:</strong> PrintDesk/data/
-                </p>
-              </div>
-            </div>
+              {activeNav === 'incoming' && (
+                <div className="space-y-6">
+                  {/* WhatsApp Connection Card */}
+                  <div className="rounded-xl border border-[#e5e5e5] bg-white p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1c1c1c] text-white">
+                          <MessageSquare size={18} />
+                        </div>
+                        <div>
+                          <h2 className="text-sm font-semibold">WhatsApp Auto-Capture</h2>
+                          <p className="text-xs text-[#666666]">
+                            Keep WhatsApp connected so customer PDFs &amp; images appear here
+                            automatically.
+                          </p>
+                        </div>
+                      </div>
+
+                      {waStatus.state === 'ready' ? (
+                        <button
+                          className="rounded-lg border border-[#dddddd] px-3.5 py-2 text-xs font-medium text-[#333333] hover:bg-[#f7f7f7]"
+                          onClick={() => window.api.whatsapp.disconnect()}
+                          type="button"
+                        >
+                          Disconnect
+                        </button>
+                      ) : (
+                        <button
+                          className="flex items-center gap-2 rounded-lg bg-[#1c1c1c] px-4 py-2 text-xs font-medium text-white hover:bg-[#333333]"
+                          disabled={waStatus.state === 'connecting'}
+                          onClick={() => window.api.whatsapp.connect()}
+                          type="button"
+                        >
+                          <QrCode size={15} />
+                          {waStatus.state === 'connecting' ? 'Starting...' : 'Connect WhatsApp'}
+                        </button>
+                      )}
+                    </div>
+
+                    {waStatus.state === 'qr' && waStatus.qrDataUrl && (
+                      <div className="mt-5 flex flex-col items-center rounded-xl border border-dashed border-[#d4d4d4] bg-[#fafafa] p-6">
+                        <img
+                          alt="WhatsApp QR Code"
+                          className="h-48 w-48 rounded-lg bg-white p-2 shadow-xs"
+                          src={waStatus.qrDataUrl}
+                        />
+                        <p className="mt-3 text-xs font-medium text-[#333333]">
+                          Scan this QR code with WhatsApp on your phone (Linked Devices)
+                        </p>
+                      </div>
+                    )}
+
+                    {waStatus.state === 'error' && waStatus.error && (
+                      <p className="mt-3 text-xs text-red-600">{waStatus.error}</p>
+                    )}
+                  </div>
+
+                  {/* Incoming Documents Table */}
+                  <div className="rounded-xl border border-[#e5e5e5] bg-white">
+                    <div className="border-b border-[#e5e5e5] px-5 py-3.5">
+                      <h3 className="text-sm font-semibold">Incoming Documents ({documents.length})</h3>
+                    </div>
+
+                    {documents.length === 0 ? (
+                      <div className="p-10 text-center text-xs text-[#666666]">
+                        No documents received yet. Connect WhatsApp and ask a customer to send a
+                        PDF or image.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#eeeeee]">
+                        {documents.map((doc) => (
+                          <div
+                            className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#fafafa]"
+                            key={doc.id}
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <FileText className="shrink-0 text-[#555555]" size={18} />
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium text-[#1c1c1c]">
+                                  {doc.filename}
+                                </p>
+                                <p className="truncate text-xs text-[#666666]">
+                                  {doc.customer_name} • {doc.customer_mobile || 'No number'}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                                  doc.status === 'printed'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-amber-50 text-amber-700'
+                                }`}
+                              >
+                                {doc.status === 'printed' ? (
+                                  <span className="flex items-center gap-1">
+                                    <CheckCircle2 size={12} /> Printed
+                                  </span>
+                                ) : (
+                                  'Pending'
+                                )}
+                              </span>
+
+                              <button
+                                className="flex items-center gap-1.5 rounded-lg bg-[#1c1c1c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#333333]"
+                                onClick={() => setPreviewDoc(doc)}
+                                type="button"
+                              >
+                                <Printer size={13} />
+                                Preview &amp; Print
+                              </button>
+
+                              <button
+                                aria-label="Delete document"
+                                className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                                onClick={() => handleDeleteDocument(doc.id)}
+                                type="button"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {activeNav === 'customers' && (
+                <div className="rounded-xl border border-[#e5e5e5] bg-white p-6 text-xs text-[#666666]">
+                  Customers are automatically saved from incoming WhatsApp messages.
+                </div>
+              )}
+
+              {activeNav === 'queue' && (
+                <div className="rounded-xl border border-[#e5e5e5] bg-white p-6 text-xs text-[#666666]">
+                  {pendingDocs.length} document(s) pending in queue. Open Incoming Documents to
+                  preview and print.
+                </div>
+              )}
+
+              {activeNav === 'history' && (
+                <div className="rounded-xl border border-[#e5e5e5] bg-white p-6">
+                  <h2 className="text-sm font-semibold">Print History ({printedDocs.length})</h2>
+                  {printedDocs.length === 0 ? (
+                    <p className="mt-3 text-xs text-[#666666]">No print history recorded yet.</p>
+                  ) : (
+                    <ul className="mt-3 space-y-2 text-xs">
+                      {printedDocs.map((d) => (
+                        <li className="flex justify-between border-b border-[#f0f0f0] pb-2" key={d.id}>
+                          <span>
+                            {d.filename} — {d.customer_name}
+                          </span>
+                          <span className="text-[#666666]">{d.created_at}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              {activeNav === 'subscription' && (
+                <SubscriptionGate
+                  isFullGate={false}
+                  onSubscribed={(next) => setSubscription(next)}
+                  subscription={subscription}
+                />
+              )}
+
+              {activeNav === 'settings' && (
+                <div className="max-w-2xl rounded-lg border border-[#e5e5e5] bg-white p-6">
+                  <h2 className="text-base font-semibold text-[#1c1c1c]">Shop &amp; App Settings</h2>
+                  <div className="mt-4 space-y-3 text-xs text-[#555555]">
+                    <p>
+                      <strong className="text-[#1c1c1c]">Shop Name:</strong> {shopName}
+                    </p>
+                    <p>
+                      <strong className="text-[#1c1c1c]">Owner:</strong> {ownerName}
+                    </p>
+                    <p>
+                      <strong className="text-[#1c1c1c]">Account Email:</strong>{' '}
+                      {session?.user.email ?? '—'}
+                    </p>
+                    <p>
+                      <strong className="text-[#1c1c1c]">Local Storage:</strong> PrintDesk/data/
+                    </p>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </main>
       </div>
+
+      {previewDoc && (
+        <PrintPreviewModal
+          doc={previewDoc}
+          onClose={() => setPreviewDoc(null)}
+          onPrinted={handlePrinted}
+        />
+      )}
     </div>
   )
 }
