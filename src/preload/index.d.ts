@@ -16,6 +16,8 @@ declare global {
       }
       documents: {
         list: () => Promise<IncomingDocumentRecord[]>
+        import: () => Promise<number>
+        assignCustomer: (documentId: number, customerId: number | null) => Promise<void>
         delete: (documentId: number) => Promise<void>
         getDataUrl: (filePath: string, mimeType: string | null) => Promise<string>
         print: (payload: {
@@ -26,6 +28,23 @@ declare global {
           landscape: boolean
           color: boolean
         }) => Promise<{ success: boolean; error?: string }>
+      }
+      customers: {
+        list: () => Promise<CustomerRecord[]>
+        add: (name: string, mobile?: string) => Promise<CustomerRecord>
+        update: (id: number, name: string, mobile?: string) => Promise<void>
+        delete: (id: number) => Promise<void>
+      }
+      printJobs: {
+        list: () => Promise<PrintJobRecord[]>
+        updateStatus: (jobId: number, status: string) => Promise<void>
+      }
+      printers: {
+        list: () => Promise<PrinterInfo[]>
+      }
+      settings: {
+        getAll: () => Promise<Record<string, string>>
+        set: (key: string, value: string) => Promise<void>
       }
     }
   }
@@ -62,4 +81,31 @@ export interface IncomingDocumentRecord {
   source: string
   status: string
   created_at: string
+}
+
+export interface CustomerRecord {
+  id: number
+  name: string
+  mobile: string | null
+  created_at: string
+  document_count: number
+}
+
+export interface PrintJobRecord {
+  id: number
+  document_id: number
+  filename: string
+  file_path: string
+  mime_type: string | null
+  customer_name: string
+  copies: number
+  status: string
+  created_at: string
+}
+
+export interface PrinterInfo {
+  name: string
+  displayName: string
+  isDefault: boolean
+  status: number
 }

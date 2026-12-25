@@ -12,6 +12,18 @@ import {
   listIncomingDocuments,
   recordPrintJob
 } from './services/whatsapp.service'
+import {
+  addCustomer,
+  assignDocumentCustomer,
+  deleteCustomer,
+  getAllSettings,
+  importDocuments,
+  listCustomers,
+  listPrintJobs,
+  setSetting,
+  updateCustomer,
+  updatePrintJobStatus
+} from './services/workspace.service'
 
 let initializationStatus: ReturnType<typeof initializeLocalApp> | null = null
 let initializationError: string | null = null
@@ -98,7 +110,40 @@ app.whenReady().then(() => {
   ipcMain.handle('whatsapp:disconnect', () => disconnectWhatsApp())
   ipcMain.handle('whatsapp:status', () => getWhatsAppStatus())
   ipcMain.handle('documents:list', () => listIncomingDocuments())
+  ipcMain.handle('documents:import', (event) =>
+    importDocuments(BrowserWindow.fromWebContents(event.sender))
+  )
+  ipcMain.handle(
+    'documents:assign-customer',
+    (_event, documentId: number, customerId: number | null) =>
+      assignDocumentCustomer(documentId, customerId)
+  )
   ipcMain.handle('documents:delete', (_event, documentId: number) => deleteDocument(documentId))
+  ipcMain.handle('customers:list', () => listCustomers())
+  ipcMain.handle('customers:add', (_event, name: string, mobile?: string) =>
+    addCustomer(name, mobile)
+  )
+  ipcMain.handle('customers:update', (_event, id: number, name: string, mobile?: string) =>
+    updateCustomer(id, name, mobile)
+  )
+  ipcMain.handle('customers:delete', (_event, id: number) => deleteCustomer(id))
+  ipcMain.handle('printJobs:list', () => listPrintJobs())
+  ipcMain.handle('printJobs:update-status', (_event, jobId: number, status: string) =>
+    updatePrintJobStatus(jobId, status)
+  )
+  ipcMain.handle('printers:list', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win) return []
+    const printers = await win.webContents.getPrintersAsync()
+    return printers.map((p) => ({
+      name: p.name,
+      displayName: p.displayName || p.name,
+      isDefault: false,
+      status: 0
+    }))
+  })
+  ipcMain.handle('settings:get-all', () => getAllSettings())
+  ipcMain.handle('settings:set', (_event, key: string, value: string) => setSetting(key, value))
   ipcMain.handle(
     'documents:get-data-url',
     (_event, filePath: string, mimeType: string | null) => getDocumentDataUrl(filePath, mimeType)

@@ -23,6 +23,9 @@ const api = {
   },
   documents: {
     list: () => ipcRenderer.invoke('documents:list'),
+    import: () => ipcRenderer.invoke('documents:import'),
+    assignCustomer: (documentId: number, customerId: number | null) =>
+      ipcRenderer.invoke('documents:assign-customer', documentId, customerId),
     delete: (documentId: number) => ipcRenderer.invoke('documents:delete', documentId),
     getDataUrl: (filePath: string, mimeType: string | null) =>
       ipcRenderer.invoke('documents:get-data-url', filePath, mimeType),
@@ -34,6 +37,25 @@ const api = {
       landscape: boolean
       color: boolean
     }) => ipcRenderer.invoke('documents:print', payload)
+  },
+  customers: {
+    list: () => ipcRenderer.invoke('customers:list'),
+    add: (name: string, mobile?: string) => ipcRenderer.invoke('customers:add', name, mobile),
+    update: (id: number, name: string, mobile?: string) =>
+      ipcRenderer.invoke('customers:update', id, name, mobile),
+    delete: (id: number) => ipcRenderer.invoke('customers:delete', id)
+  },
+  printJobs: {
+    list: () => ipcRenderer.invoke('printJobs:list'),
+    updateStatus: (jobId: number, status: string) =>
+      ipcRenderer.invoke('printJobs:update-status', jobId, status)
+  },
+  printers: {
+    list: () => ipcRenderer.invoke('printers:list')
+  },
+  settings: {
+    getAll: () => ipcRenderer.invoke('settings:get-all'),
+    set: (key: string, value: string) => ipcRenderer.invoke('settings:set', key, value)
   }
 }
 
