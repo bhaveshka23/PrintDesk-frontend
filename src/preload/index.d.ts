@@ -10,6 +10,9 @@ declare global {
       auth: {
         setActiveShop: (shopId: number | null) => Promise<void>
       }
+      subscription: {
+        setCheckoutOpen: (isOpen: boolean) => Promise<void>
+      }
       whatsapp: {
         connect: () => Promise<WhatsAppStatusPayload>
         disconnect: () => Promise<void>

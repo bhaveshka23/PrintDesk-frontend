@@ -9,6 +9,10 @@ const api = {
   auth: {
     setActiveShop: (shopId: number | null) => ipcRenderer.invoke('auth:set-active-shop', shopId)
   },
+  subscription: {
+    setCheckoutOpen: (isOpen: boolean) =>
+      ipcRenderer.invoke('subscription:set-checkout-open', isOpen)
+  },
   whatsapp: {
     connect: () => ipcRenderer.invoke('whatsapp:connect'),
     disconnect: () => ipcRenderer.invoke('whatsapp:disconnect'),

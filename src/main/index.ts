@@ -67,20 +67,32 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://api.razorpay.com') || url.startsWith('https://checkout.razorpay.com')) {
+  mainWindow.webContents.setWindowOpenHandler((details) => {
+    const url = details.url || ''
+    if (
+      url === '' ||
+      url === 'about:blank' ||
+      url.startsWith('https://api.razorpay.com') ||
+      url.startsWith('https://checkout.razorpay.com') ||
+      url.includes('razorpay.com')
+    ) {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
+          width: 520,
+          height: 680,
+          autoHideMenuBar: true,
           parent: mainWindow,
           modal: false,
-          autoHideMenuBar: true,
           webPreferences: {
-            sandbox: true
+            sandbox: true,
+            nodeIntegration: false,
+            contextIsolation: true
           }
         }
       }
     }
+
     void shell.openExternal(url)
     return { action: 'deny' }
   })
