@@ -74,6 +74,7 @@ export interface WhatsAppStatusPayload {
   state: 'disconnected' | 'connecting' | 'qr' | 'ready' | 'error'
   qrDataUrl?: string
   error?: string
+  progress?: string
 }
 
 export interface IncomingDocumentRecord {

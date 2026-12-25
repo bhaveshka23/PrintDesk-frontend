@@ -12,6 +12,7 @@ export interface WhatsAppStatusPayload {
   state: WhatsAppConnectionState
   qrDataUrl?: string
   error?: string
+  progress?: string
 }
 
 export interface IncomingDocumentRecord {
@@ -117,69 +118,97 @@ async function handleIncomingMessage(msg: Message): Promise<void> {
   }
 }
 
-function findSystemBrowserPath(): string | undefined {
-  const candidates = [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    path.join(process.env.LOCALAPPDATA || '', 'Google\\Chrome\\Application\\chrome.exe'),
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
-  ]
-  return candidates.find((p) => p && fs.existsSync(p))
-}
-
 export async function connectWhatsApp(): Promise<WhatsAppStatusPayload> {
-  if (client && (currentStatus.state === 'connecting' || currentStatus.state === 'ready')) {
+  if (client && currentStatus.state !== 'error' && currentStatus.state !== 'disconnected') {
     return currentStatus
   }
 
-  setStatus({ state: 'connecting' })
+  setStatus({ state: 'connecting', progress: 'Starting WhatsApp...' })
 
   const authPath = path.join(app.getPath('userData'), '.wwebjs_auth')
-  const executablePath = findSystemBrowserPath()
-  client = new Client({
+  const activeClient = new Client({
     authStrategy: new LocalAuth({ dataPath: authPath }),
+    authTimeoutMs: 60000,
     puppeteer: {
       headless: true,
-      ...(executablePath ? { executablePath } : {}),
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu'
+      ]
     }
   })
+  client = activeClient
+  let qrGeneration = 0
+  let startupTimeout: ReturnType<typeof setTimeout> | null = null
+  const failConnection = (error: string): void => {
+    if (client !== activeClient) return
+    if (startupTimeout) clearTimeout(startupTimeout)
+    client = null
+    setStatus({ state: 'error', error })
+    void activeClient.destroy().catch((cleanupError: unknown) => {
+      console.error('Failed to clean up WhatsApp client after connection failure:', cleanupError)
+    })
+  }
 
-  client.on('qr', async (qr: string) => {
+  startupTimeout = setTimeout(() => {
+    failConnection('WhatsApp Web is taking too long to load. Check your internet connection and retry.')
+  }, 120_000)
+
+  activeClient.on('loading_screen', (percent: string, message: string) => {
+    if (client !== activeClient) return
+    setStatus({
+      state: 'connecting',
+      progress: `Loading WhatsApp Web: ${percent}%${message ? ` · ${message}` : ''}`
+    })
+  })
+
+  activeClient.on('qr', async (qr: string) => {
+    if (startupTimeout) clearTimeout(startupTimeout)
+    const currentQrGeneration = ++qrGeneration
     try {
       const qrDataUrl = await QRCode.toDataURL(qr)
+      if (client !== activeClient || currentQrGeneration !== qrGeneration) return
       setStatus({ state: 'qr', qrDataUrl })
     } catch (err) {
-      setStatus({
-        state: 'error',
-        error: err instanceof Error ? err.message : 'Failed to generate QR code.'
-      })
+      if (client !== activeClient || currentQrGeneration !== qrGeneration) return
+      failConnection(err instanceof Error ? err.message : 'Failed to generate QR code.')
     }
   })
 
-  client.on('ready', () => {
+  activeClient.on('ready', () => {
+    if (client !== activeClient) return
+    if (startupTimeout) clearTimeout(startupTimeout)
     setStatus({ state: 'ready' })
   })
 
-  client.on('auth_failure', (msg: string) => {
-    setStatus({ state: 'error', error: `WhatsApp auth failed: ${msg}` })
+  activeClient.on('auth_failure', (msg: string) => {
+    failConnection(`WhatsApp auth failed: ${msg}`)
   })
 
-  client.on('disconnected', () => {
+  activeClient.on('disconnected', () => {
+    if (client !== activeClient) return
+    if (startupTimeout) clearTimeout(startupTimeout)
     setStatus({ state: 'disconnected' })
     client = null
   })
 
-  client.on('message', (msg: Message) => {
+  activeClient.on('message', (msg: Message) => {
+    if (client !== activeClient) return
     void handleIncomingMessage(msg)
   })
 
-  client.initialize().catch((err: unknown) => {
-    setStatus({
-      state: 'error',
-      error: err instanceof Error ? err.message : 'Failed to initialize WhatsApp client.'
-    })
+  activeClient.initialize().catch((err: unknown) => {
+    const message = err instanceof Error ? err.message : 'Failed to initialize WhatsApp client.'
+    if (message.includes('Waiting failed') || message.includes('TimeoutError')) {
+      try {
+        fs.rmSync(authPath, { recursive: true, force: true })
+      } catch {
+        // ignore cleanup error
+      }
+    }
+    failConnection(message)
   })
 
   return currentStatus

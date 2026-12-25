@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactElement } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactElement
+} from 'react'
 import {
   CreditCard,
   Edit2,
@@ -107,6 +115,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
   const [subscription, setSubscription] = useState<SubscriptionStatus | null>(null)
   const [subLoading, setSubLoading] = useState(true)
   const [waStatus, setWaStatus] = useState<WhatsAppStatusPayload>({ state: 'disconnected' })
+  const waStatusRevision = useRef(0)
 
   const [documents, setDocuments] = useState<IncomingDocumentRecord[]>([])
   const [customers, setCustomers] = useState<CustomerRecord[]>([])
@@ -171,11 +180,20 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
 
   useEffect(() => {
     window.api.auth?.setActiveShop?.(session?.shop?.id ?? null).then(() => {
-      window.api.whatsapp.getStatus().then(setWaStatus).catch(() => {})
+      const requestedRevision = waStatusRevision.current
+      window.api.whatsapp
+        .getStatus()
+        .then((status) => {
+          if (requestedRevision === waStatusRevision.current) setWaStatus(status)
+        })
+        .catch(() => {})
       refreshAllData()
     })
 
-    const unsubStatus = window.api.whatsapp.onStatusChange((next) => setWaStatus(next))
+    const unsubStatus = window.api.whatsapp.onStatusChange((next) => {
+      waStatusRevision.current += 1
+      setWaStatus(next)
+    })
     const unsubDoc = window.api.whatsapp.onNewDocument((doc) => {
       setDocuments((prev) => [doc, ...prev])
     })
@@ -1120,14 +1138,18 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         <button
                           className="inline-flex items-center gap-2 rounded-md bg-[#1c1c1c] px-3.5 py-2 text-xs font-medium text-white disabled:opacity-60"
                           disabled={waStatus.state === 'connecting'}
-                          onClick={() =>
-                            window.api.whatsapp
-                              .connect()
-                              .then(setWaStatus)
-                              .catch(() =>
-                                setActionError('Unable to start WhatsApp connection.')
-                              )
-                          }
+                          onClick={() => {
+                            setWaStatus({ state: 'connecting', progress: 'Starting WhatsApp...' })
+                            window.api.whatsapp.connect().catch((error: unknown) => {
+                              setWaStatus({
+                                state: 'error',
+                                error:
+                                  error instanceof Error
+                                    ? error.message
+                                    : 'Unable to start WhatsApp connection.'
+                              })
+                            })
+                          }}
                           type="button"
                         >
                           <MessageSquare size={14} />
@@ -1137,6 +1159,14 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         </button>
                       )}
                     </div>
+                    {waStatus.state === 'connecting' && (
+                      <p aria-live="polite" className="mt-3 text-xs text-[#666]">
+                        {waStatus.progress ?? 'Starting WhatsApp Web...'}
+                      </p>
+                    )}
+                    {waStatus.state === 'connecting' && waStatus.progress && (
+                      <p className="mt-3 text-xs text-[#666]">{waStatus.progress}</p>
+                    )}
                     {waStatus.state === 'error' && waStatus.error && (
                       <p className="mt-3 text-xs text-red-600">{waStatus.error}</p>
                     )}
