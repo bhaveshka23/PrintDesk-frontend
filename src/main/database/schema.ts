@@ -4,6 +4,7 @@ export function initializeSchema(db: Database.Database) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS customers (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      shop_id INTEGER,
       name TEXT NOT NULL,
       mobile TEXT,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -11,6 +12,7 @@ export function initializeSchema(db: Database.Database) {
 
     CREATE TABLE IF NOT EXISTS documents (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      shop_id INTEGER,
       customer_id INTEGER,
       filename TEXT NOT NULL,
       file_path TEXT NOT NULL,
@@ -41,4 +43,12 @@ export function initializeSchema(db: Database.Database) {
       value TEXT
     );
   `);
+
+  // Safe migrations for existing local databases
+  for (const table of ['customers', 'documents']) {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === 'shop_id')) {
+      db.exec(`ALTER TABLE ${table} ADD COLUMN shop_id INTEGER`);
+    }
+  }
 }

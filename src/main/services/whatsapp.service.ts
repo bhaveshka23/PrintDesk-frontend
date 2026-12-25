@@ -4,6 +4,7 @@ import path from 'node:path'
 import QRCode from 'qrcode'
 import { Client, LocalAuth, type Message } from 'whatsapp-web.js'
 import { getDatabase } from '../database/database'
+import { getActiveShopId } from './workspace.service'
 
 export type WhatsAppConnectionState = 'disconnected' | 'connecting' | 'qr' | 'ready' | 'error'
 
@@ -77,23 +78,24 @@ async function handleIncomingMessage(msg: Message): Promise<void> {
     fs.writeFileSync(targetPath, Buffer.from(media.data, 'base64'))
 
     const db = getDatabase()
+    const shopId = getActiveShopId()
     let customer = db
-      .prepare('SELECT id FROM customers WHERE mobile = ? LIMIT 1')
-      .get(rawMobile) as { id: number } | undefined
+      .prepare('SELECT id FROM customers WHERE mobile = ? AND shop_id IS ? LIMIT 1')
+      .get(rawMobile, shopId) as { id: number } | undefined
 
     if (!customer) {
       const insertCustomer = db
-        .prepare('INSERT INTO customers (name, mobile) VALUES (?, ?)')
-        .run(customerName, rawMobile)
+        .prepare('INSERT INTO customers (shop_id, name, mobile) VALUES (?, ?, ?)')
+        .run(shopId, customerName, rawMobile)
       customer = { id: Number(insertCustomer.lastInsertRowid) }
     }
 
     const insertDoc = db
       .prepare(
-        `INSERT INTO documents (customer_id, filename, file_path, mime_type, source, status)
-         VALUES (?, ?, ?, ?, 'whatsapp', 'pending')`
+        `INSERT INTO documents (shop_id, customer_id, filename, file_path, mime_type, source, status)
+         VALUES (?, ?, ?, ?, ?, 'whatsapp', 'pending')`
       )
-      .run(customer.id, baseName, targetPath, media.mimetype || null)
+      .run(shopId, customer.id, baseName, targetPath, media.mimetype || null)
 
     const docId = Number(insertDoc.lastInsertRowid)
     const record = db
@@ -196,6 +198,8 @@ export async function disconnectWhatsApp(): Promise<void> {
 }
 
 export function listIncomingDocuments(): IncomingDocumentRecord[] {
+  const shopId = getActiveShopId()
+  if (!shopId) return []
   const db = getDatabase()
   return db
     .prepare(
@@ -204,10 +208,11 @@ export function listIncomingDocuments(): IncomingDocumentRecord[] {
               d.mime_type, d.source, d.status, d.created_at
        FROM documents d
        LEFT JOIN customers c ON c.id = d.customer_id
+       WHERE d.shop_id = ?
        ORDER BY d.id DESC
        LIMIT 200`
     )
-    .all() as IncomingDocumentRecord[]
+    .all(shopId) as IncomingDocumentRecord[]
 }
 
 export function getDocumentDataUrl(filePath: string, mimeType: string | null): string {
