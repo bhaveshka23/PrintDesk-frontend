@@ -1,0 +1,122 @@
+.splash-screen {
+  align-items: center;
+  background: #1c1c1c;
+  box-sizing: border-box;
+  color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 32px;
+  text-align: center;
+  width: 100%;
+}
+
+.splash-screen__content {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  margin-top: -12px;
+  width: min(420px, 100%);
+}
+
+.splash-screen__logo {
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 16px;
+  display: block;
+  height: 82px;
+  margin-bottom: 22px;
+  object-fit: contain;
+  width: 82px;
+}
+
+.splash-screen__name {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.9px;
+  line-height: 1.2;
+}
+
+.splash-screen__tagline {
+  color: #b8b8b8;
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  margin: 10px 0 0;
+}
+
+.splash-screen__loading {
+  margin-top: 48px;
+  width: min(230px, 100%);
+}
+
+.splash-screen__status {
+  align-items: center;
+  color: #c5c5c5;
+  display: flex;
+  font-size: 11px;
+  gap: 9px;
+  justify-content: center;
+  margin: 0 0 12px;
+}
+
+.splash-screen__status-dot {
+  animation: splash-pulse 1.8s ease-in-out infinite;
+  background: #f5f5f5;
+  border-radius: 50%;
+  height: 5px;
+  width: 5px;
+}
+
+.splash-screen__track {
+  background: #414141;
+  border-radius: 2px;
+  height: 3px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.splash-screen__progress {
+  animation: splash-loading 1.8s ease-in-out infinite;
+  background: #f5f5f5;
+  border-radius: inherit;
+  height: 100%;
+  width: 34%;
+}
+
+.splash-screen__footer {
+  align-items: center;
+  bottom: 23px;
+  color: #858585;
+  display: flex;
+  font-size: 10px;
+  justify-content: space-between;
+  left: 32px;
+  letter-spacing: 0.15px;
+  position: absolute;
+  right: 32px;
+}
+
+@keyframes splash-loading {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+@keyframes splash-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen__status-dot,
+  .splash-screen__progress {
+    animation: none;
+  }
+}

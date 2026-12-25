@@ -1,0 +1,14 @@
+@import './base.css';
+
+body {
+  background-color: #1c1c1c;
+  display: block;
+  overflow: hidden;
+  user-select: none;
+}
+
+#root {
+  display: block;
+  min-height: 100vh;
+  width: 100%;
+}
