@@ -59,7 +59,15 @@ function sanitizeFilename(name: string): string {
 }
 
 async function handleIncomingMessage(msg: Message): Promise<void> {
-  if (msg.isStatus || msg.from === 'status@broadcast') return
+  const from = msg.from || ''
+  if (
+    msg.isStatus ||
+    from === 'status@broadcast' ||
+    from.endsWith('@newsletter') ||
+    from.endsWith('@broadcast')
+  ) {
+    return
+  }
   if (!msg.hasMedia) return
 
   try {
@@ -118,6 +126,17 @@ async function handleIncomingMessage(msg: Message): Promise<void> {
   }
 }
 
+function findSystemBrowserPath(): string | undefined {
+  const candidates = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    path.join(process.env.LOCALAPPDATA || '', 'Google\\Chrome\\Application\\chrome.exe'),
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
+  ]
+  return candidates.find((p) => p && fs.existsSync(p))
+}
+
 export async function connectWhatsApp(): Promise<WhatsAppStatusPayload> {
   if (client && currentStatus.state !== 'error' && currentStatus.state !== 'disconnected') {
     return currentStatus
@@ -126,11 +145,13 @@ export async function connectWhatsApp(): Promise<WhatsAppStatusPayload> {
   setStatus({ state: 'connecting', progress: 'Starting WhatsApp...' })
 
   const authPath = path.join(app.getPath('userData'), '.wwebjs_auth')
+  const executablePath = findSystemBrowserPath()
   const activeClient = new Client({
     authStrategy: new LocalAuth({ dataPath: authPath }),
     authTimeoutMs: 60000,
     puppeteer: {
       headless: true,
+      ...(executablePath ? { executablePath } : {}),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -192,6 +213,9 @@ export async function connectWhatsApp(): Promise<WhatsAppStatusPayload> {
     if (startupTimeout) clearTimeout(startupTimeout)
     setStatus({ state: 'disconnected' })
     client = null
+    void activeClient.destroy().catch(() => {
+      // ignore locked Windows session journal cleanup errors
+    })
   })
 
   activeClient.on('message', (msg: Message) => {
