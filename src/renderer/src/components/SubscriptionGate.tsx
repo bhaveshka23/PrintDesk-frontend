@@ -85,6 +85,9 @@ export default function SubscriptionGate({
 
       const order = await createSubscriptionOrder(session.access_token)
 
+      const originalClose = window.close
+      window.close = () => {}
+
       const rzp = new window.Razorpay({
         key: order.key_id,
         amount: order.amount_paise,
@@ -98,6 +101,7 @@ export default function SubscriptionGate({
           contact: session.user.mobile_no
         },
         theme: { color: '#1c1c1c' },
+        ...( { redirect: false } as Record<string, unknown> ),
         handler: async (response) => {
           try {
             const verified = await verifySubscriptionPayment(
@@ -113,11 +117,17 @@ export default function SubscriptionGate({
             setError(err instanceof Error ? err.message : 'Payment verification failed.')
           } finally {
             setLoading(false)
+            window.setTimeout(() => {
+              window.close = originalClose
+            }, 1500)
           }
         },
         modal: {
           ondismiss: () => {
             setLoading(false)
+            window.setTimeout(() => {
+              window.close = originalClose
+            }, 1500)
           }
         }
       })

@@ -67,7 +67,31 @@ function createWindow(): void {
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+    const url = details.url || ''
+    if (
+      url === '' ||
+      url === 'about:blank' ||
+      url.startsWith('https://api.razorpay.com') ||
+      url.startsWith('https://checkout.razorpay.com') ||
+      url.startsWith('https://*.razorpay.com') ||
+      url.includes('razorpay.com')
+    ) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 520,
+          height: 680,
+          autoHideMenuBar: true,
+          parent: mainWindow,
+          modal: false,
+          webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true
+          }
+        }
+      }
+    }
+    shell.openExternal(url)
     return { action: 'deny' }
   })
 
