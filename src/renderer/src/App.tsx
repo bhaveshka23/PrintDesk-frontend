@@ -7,6 +7,7 @@ import ShopRegistration from './pages/auth/ShopRegistration'
 import Dashboard from './pages/dashboard/Dashboard'
 import SplashScreen from './pages/splash/SplashScreen'
 import WelcomeScreen from './pages/welcome/WelcomeScreen'
+import UpdateBanner from './components/UpdateBanner'
 import { getAuthSession } from './services/authApi'
 
 interface InitializationResult {
@@ -161,6 +162,7 @@ function App(): ReactElement {
   return (
     <>
       {renderScreen()}
+      <UpdateBanner />
       {toastMessage && (
         <div
           aria-live="polite"

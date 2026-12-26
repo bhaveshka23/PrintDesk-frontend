@@ -52,6 +52,12 @@ declare global {
         getAll: () => Promise<Record<string, string>>
         set: (key: string, value: string) => Promise<void>
       }
+      updater: {
+        check: () => Promise<UpdateStatusPayload>
+        getStatus: () => Promise<UpdateStatusPayload>
+        install: () => Promise<void>
+        onStatusChange: (cb: (status: UpdateStatusPayload) => void) => () => void
+      }
     }
   }
 }
@@ -115,4 +121,11 @@ export interface PrinterInfo {
   displayName: string
   isDefault: boolean
   status: number
+}
+
+export interface UpdateStatusPayload {
+  state: 'idle' | 'checking' | 'available' | 'not-available' | 'downloading' | 'downloaded' | 'error'
+  version?: string
+  percent?: number
+  error?: string
 }

@@ -25,7 +25,7 @@
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
     "better-sqlite3": "^13.2.0",
-    "electron-updater": "^6.8.9",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.94.0",
     "qrcode": "^1.5.4",
     "whatsapp-web.js": "github:wwebjs/whatsapp-web.js#38eb45b"
@@ -57,14 +57,14 @@
     "vite": "^8.3.4"
   },
   "build": {
-  "appId": "com.printdesk.app",
-  "productName": "PrintDesk",
-  "win": {
-    "target": "nsis"
-  },
-  "nsis": {
-    "oneClick": false,
-    "allowToChangeInstallationDirectory": true
+    "appId": "com.printdesk.app",
+    "productName": "PrintDesk",
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
-}
 }

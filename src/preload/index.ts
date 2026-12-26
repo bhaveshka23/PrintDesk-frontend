@@ -63,6 +63,16 @@ const api = {
   settings: {
     getAll: () => ipcRenderer.invoke('settings:get-all'),
     set: (key: string, value: string) => ipcRenderer.invoke('settings:set', key, value)
+  },
+  updater: {
+    check: () => ipcRenderer.invoke('updater:check'),
+    getStatus: () => ipcRenderer.invoke('updater:get-status'),
+    install: () => ipcRenderer.invoke('updater:install'),
+    onStatusChange: (cb: (status: unknown) => void) => {
+      const handler = (_event: Electron.IpcRendererEvent, status: unknown): void => cb(status)
+      ipcRenderer.on('updater:status', handler)
+      return () => ipcRenderer.removeListener('updater:status', handler)
+    }
   }
 }
 

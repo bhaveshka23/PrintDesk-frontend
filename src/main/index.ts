@@ -13,6 +13,12 @@ import {
   recordPrintJob
 } from './services/whatsapp.service'
 import {
+  checkForUpdates,
+  getUpdateStatus,
+  initAutoUpdater,
+  quitAndInstallUpdate
+} from './services/updater.service'
+import {
   addCustomer,
   assignDocumentCustomer,
   deleteCustomer,
@@ -55,7 +61,26 @@ function createWindow(): void {
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      contextIsolation: true,
+      nodeIntegration: false,
+      devTools: true
+    }
+  })
+
+   mainWindow.webContents.once('did-finish-load', () => {
+      mainWindow.webContents.openDevTools({
+        mode: 'detach'
+      })
+    })
+
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (
+      input.type === 'keyDown' &&
+      (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i'))
+    ) {
+      mainWindow.webContents.toggleDevTools()
+      event.preventDefault()
     }
   })
 
@@ -123,6 +148,8 @@ app.whenReady().then(() => {
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
+  initAutoUpdater()
+
   ipcMain.handle('app:get-initialization-status', async () => {
     await initializationReady
     return {
@@ -172,6 +199,9 @@ app.whenReady().then(() => {
     }))
   })
   ipcMain.handle('settings:get-all', () => getAllSettings())
+  ipcMain.handle('updater:check', () => checkForUpdates())
+  ipcMain.handle('updater:get-status', () => getUpdateStatus())
+  ipcMain.handle('updater:install', () => quitAndInstallUpdate())
   ipcMain.handle('settings:set', (_event, key: string, value: string) => setSetting(key, value))
   ipcMain.handle(
     'documents:get-data-url',
