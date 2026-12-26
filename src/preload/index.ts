@@ -6,6 +6,9 @@ const api = {
   app: {
     getInitializationStatus: () => ipcRenderer.invoke('app:get-initialization-status')
   },
+  auth: {
+    setActiveShop: (shopId: number | null) => ipcRenderer.invoke('auth:set-active-shop', shopId)
+  },
   whatsapp: {
     connect: () => ipcRenderer.invoke('whatsapp:connect'),
     disconnect: () => ipcRenderer.invoke('whatsapp:disconnect'),

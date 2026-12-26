@@ -138,7 +138,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
   const shopName = session?.shop?.shop_name ?? 'Your Printing Shop'
   const ownerName = session?.shop?.owner_name ?? session?.user.name ?? 'Shop Owner'
   const userEmail = session?.user.email ?? ''
-  const isExpired = false // Bypassed for testing
+  const isExpired = Boolean(!subLoading && (!subscription || !subscription.active))
 
   const refreshAllData = useCallback(async () => {
     setLoadingData(true)
@@ -170,8 +170,10 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
   }, [session?.access_token])
 
   useEffect(() => {
-    window.api.whatsapp.getStatus().then(setWaStatus).catch(() => {})
-    refreshAllData()
+    window.api.auth?.setActiveShop?.(session?.shop?.id ?? null).then(() => {
+      window.api.whatsapp.getStatus().then(setWaStatus).catch(() => {})
+      refreshAllData()
+    })
 
     const unsubStatus = window.api.whatsapp.onStatusChange((next) => setWaStatus(next))
     const unsubDoc = window.api.whatsapp.onNewDocument((doc) => {
@@ -185,6 +187,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
   }, [refreshAllData])
 
   function handleLogout(): void {
+    window.api.auth?.setActiveShop?.(null).catch(() => {})
     clearAuthSession()
     onLogout()
   }
@@ -489,7 +492,10 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
           {isExpired && activeNav !== 'subscription' && activeNav !== 'settings' && activeNav !== 'overview' ? (
             <SubscriptionGate
               subscription={subscription}
-              onSubscribed={(next) => setSubscription(next)}
+              onSubscribed={(next) => {
+                setSubscription(next)
+                setActiveNav('overview')
+              }}
             />
           ) : (
             <>
@@ -1074,7 +1080,10 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                 <SubscriptionGate
                   isFullGate={false}
                   subscription={subscription}
-                  onSubscribed={(next) => setSubscription(next)}
+                  onSubscribed={(next) => {
+                setSubscription(next)
+                setActiveNav('overview')
+              }}
                 />
               )}
 

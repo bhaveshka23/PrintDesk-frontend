@@ -7,6 +7,9 @@ declare global {
       app: {
         getInitializationStatus: () => Promise<InitializationResult>
       }
+      auth: {
+        setActiveShop: (shopId: number | null) => Promise<void>
+      }
       whatsapp: {
         connect: () => Promise<WhatsAppStatusPayload>
         disconnect: () => Promise<void>

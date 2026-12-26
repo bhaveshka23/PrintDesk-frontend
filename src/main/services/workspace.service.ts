@@ -22,7 +22,18 @@ export interface PrintJobRecord {
   created_at: string
 }
 
+let activeShopId: number | null = null
+
+export function setActiveShopId(shopId: number | null): void {
+  activeShopId = shopId
+}
+
+export function getActiveShopId(): number | null {
+  return activeShopId
+}
+
 export function listCustomers(): CustomerRecord[] {
+  if (!activeShopId) return []
   const db = getDatabase()
   return db
     .prepare(
@@ -30,17 +41,18 @@ export function listCustomers(): CustomerRecord[] {
               COUNT(d.id) AS document_count
        FROM customers c
        LEFT JOIN documents d ON d.customer_id = c.id
+       WHERE c.shop_id = ?
        GROUP BY c.id
        ORDER BY c.created_at DESC`
     )
-    .all() as CustomerRecord[]
+    .all(activeShopId) as CustomerRecord[]
 }
 
 export function addCustomer(name: string, mobile?: string): CustomerRecord {
   const db = getDatabase()
   const info = db
-    .prepare('INSERT INTO customers (name, mobile) VALUES (?, ?)')
-    .run(name.trim(), mobile?.trim() || null)
+    .prepare('INSERT INTO customers (shop_id, name, mobile) VALUES (?, ?, ?)')
+    .run(activeShopId, name.trim(), mobile?.trim() || null)
   return {
     id: Number(info.lastInsertRowid),
     name: name.trim(),
@@ -87,8 +99,8 @@ export async function importDocuments(win: BrowserWindow | null): Promise<number
 
   const db = getDatabase()
   const insert = db.prepare(
-    `INSERT INTO documents (filename, file_path, mime_type, source, status)
-     VALUES (?, ?, ?, 'manual', 'pending')`
+    `INSERT INTO documents (shop_id, filename, file_path, mime_type, source, status)
+     VALUES (?, ?, ?, ?, 'manual', 'pending')`
   )
 
   for (const filePath of result.filePaths) {
@@ -101,13 +113,14 @@ export async function importDocuments(win: BrowserWindow | null): Promise<number
           : ext === '.webp'
             ? 'image/webp'
             : 'image/jpeg'
-    insert.run(path.basename(filePath), filePath, mimeType)
+    insert.run(activeShopId, path.basename(filePath), filePath, mimeType)
   }
 
   return result.filePaths.length
 }
 
 export function listPrintJobs(): PrintJobRecord[] {
+  if (!activeShopId) return []
   const db = getDatabase()
   return db
     .prepare(
@@ -117,9 +130,10 @@ export function listPrintJobs(): PrintJobRecord[] {
        FROM print_jobs pj
        JOIN documents d ON d.id = pj.document_id
        LEFT JOIN customers c ON c.id = d.customer_id
+       WHERE d.shop_id = ?
        ORDER BY pj.created_at DESC`
     )
-    .all() as PrintJobRecord[]
+    .all(activeShopId) as PrintJobRecord[]
 }
 
 export function updatePrintJobStatus(jobId: number, status: string): void {

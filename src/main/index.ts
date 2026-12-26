@@ -20,6 +20,7 @@ import {
   importDocuments,
   listCustomers,
   listPrintJobs,
+  setActiveShopId,
   setSetting,
   updateCustomer,
   updatePrintJobStatus
@@ -73,7 +74,6 @@ function createWindow(): void {
       url === 'about:blank' ||
       url.startsWith('https://api.razorpay.com') ||
       url.startsWith('https://checkout.razorpay.com') ||
-      url.startsWith('https://*.razorpay.com') ||
       url.includes('razorpay.com')
     ) {
       return {
@@ -85,13 +85,15 @@ function createWindow(): void {
           parent: mainWindow,
           modal: false,
           webPreferences: {
+            sandbox: true,
             nodeIntegration: false,
             contextIsolation: true
           }
         }
       }
     }
-    shell.openExternal(url)
+
+    void shell.openExternal(url)
     return { action: 'deny' }
   })
 
@@ -130,6 +132,9 @@ app.whenReady().then(() => {
     }
   })
 
+  ipcMain.handle('auth:set-active-shop', (_event, shopId: number | null) =>
+    setActiveShopId(shopId)
+  )
   ipcMain.handle('whatsapp:connect', () => connectWhatsApp())
   ipcMain.handle('whatsapp:disconnect', () => disconnectWhatsApp())
   ipcMain.handle('whatsapp:status', () => getWhatsAppStatus())
