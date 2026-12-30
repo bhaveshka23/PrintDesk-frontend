@@ -1,8 +1,8 @@
 .splash-screen {
   align-items: center;
-  background: #1c1c1c;
+  background: #0f172a;
   box-sizing: border-box;
-  color: #f5f5f5;
+  color: #f8fafc;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -23,38 +23,39 @@
 
 .splash-screen__logo {
   background: #fff;
-  border: 1px solid #fff;
-  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px -12px rgba(37, 99, 235, 0.35);
   display: block;
-  height: 82px;
+  height: 84px;
   margin-bottom: 22px;
   object-fit: contain;
-  width: 82px;
+  width: 84px;
 }
 
 .splash-screen__name {
-  color: #fff;
+  color: #f8fafc;
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.9px;
   line-height: 1.2;
 }
 
 .splash-screen__tagline {
-  color: #b8b8b8;
-  font-size: 12px;
+  color: #94a3b8;
+  font-size: 13px;
   letter-spacing: 0.2px;
   margin: 10px 0 0;
 }
 
 .splash-screen__loading {
   margin-top: 48px;
-  width: min(230px, 100%);
+  width: min(240px, 100%);
 }
 
 .splash-screen__status {
   align-items: center;
-  color: #c5c5c5;
+  color: #cbd5e1;
   display: flex;
   font-size: 11px;
   gap: 9px;
@@ -64,23 +65,23 @@
 
 .splash-screen__status-dot {
   animation: splash-pulse 1.8s ease-in-out infinite;
-  background: #f5f5f5;
+  background: #3b82f6;
   border-radius: 50%;
-  height: 5px;
-  width: 5px;
+  height: 6px;
+  width: 6px;
 }
 
 .splash-screen__track {
-  background: #414141;
-  border-radius: 2px;
-  height: 3px;
+  background: #1e293b;
+  border-radius: 999px;
+  height: 4px;
   overflow: hidden;
   width: 100%;
 }
 
 .splash-screen__progress {
   animation: splash-loading 1.8s ease-in-out infinite;
-  background: #f5f5f5;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
   border-radius: inherit;
   height: 100%;
   width: 34%;
@@ -89,7 +90,7 @@
 .splash-screen__footer {
   align-items: center;
   bottom: 23px;
-  color: #858585;
+  color: #64748b;
   display: flex;
   font-size: 10px;
   justify-content: space-between;

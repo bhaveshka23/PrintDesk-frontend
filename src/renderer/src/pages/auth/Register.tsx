@@ -59,17 +59,17 @@ function TextField({
 
   return (
     <div className="mb-4 min-w-0">
-      <label className="mb-2 block text-xs font-medium text-[#1c1c1c]" htmlFor={id}>
-        {label} <span className="text-[#666]">*</span>
+      <label className="mb-2 block text-xs font-medium text-foreground" htmlFor={id}>
+        {label} <span className="text-muted-foreground">*</span>
       </label>
       <div className="relative">
         <input
           aria-describedby={error ? errorId : undefined}
           aria-invalid={Boolean(error)}
           autoComplete={autoComplete}
-          className={`auth-screen__field h-11 w-full rounded-md border bg-white px-3.5 text-[13px] text-[#1c1c1c] placeholder:text-[#888] transition-colors focus:border-[#1c1c1c] focus:outline-none ${
+          className={`auth-screen__field h-11 w-full rounded-md border bg-white px-3.5 text-[13px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${
             endAdornment ? 'pr-10' : ''
-          } ${error ? 'border-[#1c1c1c] bg-[#fafafa]' : 'border-[#d4d4d4]'}`}
+          } ${error ? 'border-primary bg-background' : 'border-border-strong'}`}
           id={id}
           name={id}
           onBlur={onBlur}
@@ -151,35 +151,35 @@ function Register({
   }
 
   return (
-    <main className="auth-screen flex min-h-screen w-full flex-col bg-white text-[#1c1c1c]">
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#e5e5e5] bg-[#fafafa] px-6">
+    <main className="auth-screen flex min-h-screen w-full flex-col bg-white text-foreground">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-background px-6">
         <button
-          className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-medium text-[#555] transition-colors hover:text-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1c1c1c]"
+          className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1c1c1c]"
           onClick={onBackToWelcome}
           type="button"
         >
           <ArrowLeft aria-hidden="true" size={14} />
           Back to Welcome
         </button>
-        <span className="text-xs font-medium text-[#666]">Step 1 of 2 · User Registration</span>
+        <span className="text-xs font-medium text-muted-foreground">Step 1 of 2 · User Registration</span>
       </header>
 
       <div className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-[780px]">
         <div className="mb-12">
-          <h1 className="text-xl font-semibold tracking-tight text-[#1c1c1c]">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
             Create Your Account
           </h1>
-          <p className="mt-4 text-xs text-[#666]">
+          <p className="mt-4 text-xs text-muted-foreground">
             Set up your personal PrintDesk credentials before registering your shop.
           </p>
         </div>
 
         <form className="space-y-8" noValidate onSubmit={handleSubmit}>
-          <section className="grid gap-6 border-t border-[#e5e5e5] pt-7 md:grid-cols-[220px_1fr]">
+          <section className="grid gap-6 border-t border-border pt-7 md:grid-cols-[220px_1fr]">
             <div>
-              <h2 className="text-sm font-semibold text-[#1c1c1c]">Personal Details</h2>
-              <p className="mt-1 text-xs leading-5 text-[#666]">
+              <h2 className="text-sm font-semibold text-foreground">Personal Details</h2>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
                 Used to sign in and identify you as the shop owner.
               </p>
             </div>
@@ -221,10 +221,10 @@ function Register({
             </div>
           </section>
 
-          <section className="grid gap-6 border-t border-[#e5e5e5] pt-7 md:grid-cols-[220px_1fr]">
+          <section className="grid gap-6 border-t border-border pt-7 md:grid-cols-[220px_1fr]">
             <div>
-              <h2 className="text-sm font-semibold text-[#1c1c1c]">Security</h2>
-              <p className="mt-1 text-xs leading-5 text-[#666]">
+              <h2 className="text-sm font-semibold text-foreground">Security</h2>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
                 Use at least 8 characters with a mix of letters and numbers.
               </p>
             </div>
@@ -235,7 +235,7 @@ function Register({
                   endAdornment={
                     <button
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="rounded border-0 bg-transparent p-1 text-[#666] hover:text-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
+                      className="rounded border-0 bg-transparent p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
                       onClick={() => setShowPassword((current) => !current)}
                       type="button"
                     >
@@ -267,13 +267,13 @@ function Register({
                     {Array.from({ length: 5 }, (_, index) => (
                       <span
                         className={`h-1 flex-1 rounded-full ${
-                          index < passwordStrength.score ? 'bg-[#1c1c1c]' : 'bg-[#e5e5e5]'
+                          index < passwordStrength.score ? 'bg-primary' : 'bg-[#e5e5e5]'
                         }`}
                         key={index}
                       />
                     ))}
                   </div>
-                  <span className="min-w-[48px] text-right text-[10px] text-[#666]">
+                  <span className="min-w-[48px] text-right text-[10px] text-muted-foreground">
                     {passwordStrength.label}
                   </span>
                 </div>
@@ -286,7 +286,7 @@ function Register({
                     aria-label={
                       showConfirmation ? 'Hide confirmation password' : 'Show confirmation password'
                     }
-                    className="rounded border-0 bg-transparent p-1 text-[#666] hover:text-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
+                    className="rounded border-0 bg-transparent p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
                     onClick={() => setShowConfirmation((current) => !current)}
                     type="button"
                   >
@@ -310,16 +310,16 @@ function Register({
           </section>
 
           {submitError && (
-            <p className="text-xs font-medium text-[#1c1c1c]" role="alert">
+            <p className="text-xs font-medium text-foreground" role="alert">
               {submitError}
             </p>
           )}
 
-          <div className="flex items-center justify-between border-t border-[#e5e5e5] pt-6">
-            <p className="text-xs text-[#666]">
+          <div className="flex items-center justify-between border-t border-border pt-6">
+            <p className="text-xs text-muted-foreground">
               Already have an account?{' '}
               <button
-                className="border-0 bg-transparent p-0 font-semibold text-[#1c1c1c] underline decoration-[#9a9a9a] underline-offset-2 hover:decoration-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
+                className="border-0 bg-transparent p-0 font-semibold text-foreground underline decoration-[#9a9a9a] underline-offset-2 hover:decoration-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
                 onClick={onLogin}
                 type="button"
               >
@@ -328,7 +328,7 @@ function Register({
             </p>
 
             <button
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#1c1c1c] bg-[#1c1c1c] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#303030] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c1c1c] disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-primary bg-primary px-5 text-[13px] font-medium text-white transition-colors hover:bg-shell-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c1c1c] disabled:cursor-wait disabled:opacity-70"
               disabled={isSubmitting}
               type="submit"
             >

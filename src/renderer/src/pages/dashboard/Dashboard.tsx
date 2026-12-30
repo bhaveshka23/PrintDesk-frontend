@@ -368,10 +368,10 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
   ]
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#f5f5f5] text-[#1c1c1c]">
+    <div className="flex h-screen w-full overflow-hidden bg-muted text-foreground">
       {/* Sidebar */}
-      <aside className="flex w-64 shrink-0 flex-col bg-[#1c1c1c] text-white">
-        <div className="flex items-center gap-3 border-b border-[#2e2e2e] px-5 py-4">
+      <aside className="flex w-64 shrink-0 flex-col bg-shell text-shell-foreground">
+        <div className="flex items-center gap-3 border-b border-shell-border px-5 py-4">
           <img
             alt="PrintDesk"
             className="h-9 w-9 rounded-lg bg-white object-contain"
@@ -379,13 +379,13 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold tracking-tight">PrintDesk</p>
-            <p className="truncate text-[11px] text-[#a7a7a7]">{shopName}</p>
+            <p className="truncate text-[11px] text-shell-muted">{shopName}</p>
           </div>
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
           <div>
-            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#7c7c7c]">
+            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[1.2px] text-muted-foreground">
               Main
             </p>
             <div className="space-y-1">
@@ -397,10 +397,10 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                   <button
                     className={`flex w-full items-center justify-between rounded-md border-0 px-3 py-2 text-left text-[13px] font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#f28c28] text-[#1c1c1c]'
+                        ? 'bg-accent text-on-accent'
                         : locked
                           ? 'bg-transparent text-[#777] hover:bg-[#262626]'
-                          : 'bg-transparent text-[#d0d0d0] hover:bg-[#2a2a2a] hover:text-white'
+                          : 'bg-transparent text-[#d0d0d0] hover:bg-shell-soft hover:text-white'
                     }`}
                     key={item.id}
                     onClick={() => setActiveNav(locked ? 'subscription' : item.id)}
@@ -419,7 +419,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
           </div>
 
           <div>
-            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#7c7c7c]">
+            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[1.2px] text-muted-foreground">
               Account
             </p>
             <div className="space-y-1">
@@ -430,8 +430,8 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                   <button
                     className={`flex w-full items-center gap-3 rounded-md border-0 px-3 py-2 text-left text-[13px] font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#f28c28] text-[#1c1c1c]'
-                        : 'bg-transparent text-[#d0d0d0] hover:bg-[#2a2a2a] hover:text-white'
+                        ? 'bg-accent text-on-accent'
+                        : 'bg-transparent text-[#d0d0d0] hover:bg-shell-soft hover:text-white'
                     }`}
                     key={item.id}
                     onClick={() => setActiveNav(item.id)}
@@ -447,13 +447,13 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
           </div>
         </nav>
 
-        <div className="border-t border-[#2e2e2e] p-3">
+        <div className="border-t border-shell-border p-3">
           <div className="mb-2 px-3 py-1.5">
             <p className="truncate text-xs font-medium text-white">{ownerName}</p>
-            <p className="truncate text-[11px] text-[#999]">{userEmail}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{userEmail}</p>
           </div>
           <button
-            className="flex w-full items-center gap-3 rounded-md border-0 bg-transparent px-3 py-2 text-left text-[13px] font-medium text-[#d0d0d0] transition-colors hover:bg-[#2a2a2a] hover:text-white"
+            className="flex w-full items-center gap-3 rounded-md border-0 bg-transparent px-3 py-2 text-left text-[13px] font-medium text-[#d0d0d0] transition-colors hover:bg-shell-soft hover:text-white"
             onClick={handleLogout}
             type="button"
           >
@@ -465,12 +465,12 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#e5e5e5] bg-white px-6">
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-white px-6">
           <div>
-            <h1 className="text-base font-semibold tracking-tight text-[#1c1c1c]">
+            <h1 className="text-base font-semibold tracking-tight text-foreground">
               {PAGE_META[activeNav].title}
             </h1>
-            <p className="text-[11px] text-[#666]">{PAGE_META[activeNav].description}</p>
+            <p className="text-[11px] text-muted-foreground">{PAGE_META[activeNav].description}</p>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -528,11 +528,11 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       { label: 'Total Customers', value: customers.length }
                     ].map((stat) => (
                       <div
-                        className="rounded-lg border border-[#e5e5e5] bg-white p-4"
+                        className="rounded-lg border border-border bg-white p-4"
                         key={stat.label}
                       >
-                        <p className="text-xs font-medium text-[#666]">{stat.label}</p>
-                        <p className="mt-2 text-2xl font-semibold text-[#1c1c1c]">
+                        <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
+                        <p className="mt-2 text-2xl font-semibold text-foreground">
                           {loadingData ? '—' : stat.value}
                         </p>
                       </div>
@@ -540,13 +540,13 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                   </div>
 
                   {/* Quick Actions */}
-                  <section className="rounded-lg border border-[#e5e5e5] bg-white p-4">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[#666]">
+                  <section className="rounded-lg border border-border bg-white p-4">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Quick Actions
                     </h2>
                     <div className="mt-3 flex flex-wrap gap-2.5">
                       <button
-                        className="inline-flex items-center gap-2 rounded-md bg-[#f28c28] px-3.5 py-2 text-xs font-semibold text-[#1c1c1c] hover:bg-[#e07b19]"
+                        className="inline-flex items-center gap-2 rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-accent-hover"
                         onClick={handleImportDocuments}
                         type="button"
                       >
@@ -554,7 +554,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         Import Document
                       </button>
                       <button
-                        className="inline-flex items-center gap-2 rounded-md border border-[#d4d4d4] bg-white px-3.5 py-2 text-xs font-medium text-[#1c1c1c] hover:bg-[#f7f7f7]"
+                        className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-white px-3.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
                         onClick={() => {
                           setActiveNav('customers')
                           setShowCustomerForm(true)
@@ -565,7 +565,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         Add Customer
                       </button>
                       <button
-                        className="inline-flex items-center gap-2 rounded-md border border-[#d4d4d4] bg-white px-3.5 py-2 text-xs font-medium text-[#1c1c1c] hover:bg-[#f7f7f7]"
+                        className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-white px-3.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
                         onClick={() => setActiveNav('queue')}
                         type="button"
                       >
@@ -573,7 +573,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         Open Print Queue
                       </button>
                       <button
-                        className="inline-flex items-center gap-2 rounded-md border border-[#d4d4d4] bg-white px-3.5 py-2 text-xs font-medium text-[#1c1c1c] hover:bg-[#f7f7f7]"
+                        className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-white px-3.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
                         onClick={() => setActiveNav('history')}
                         type="button"
                       >
@@ -585,13 +585,13 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
 
                   <div className="grid gap-6 lg:grid-cols-2">
                     {/* Recent Incoming Documents */}
-                    <section className="rounded-lg border border-[#e5e5e5] bg-white p-5">
+                    <section className="rounded-lg border border-border bg-white p-5">
                       <div className="mb-3 flex items-center justify-between">
-                        <h2 className="text-sm font-semibold text-[#1c1c1c]">
+                        <h2 className="text-sm font-semibold text-foreground">
                           Recent Incoming Documents
                         </h2>
                         <button
-                          className="text-xs font-medium text-[#1c1c1c] underline"
+                          className="text-xs font-medium text-foreground underline"
                           onClick={() => setActiveNav('incoming')}
                           type="button"
                         >
@@ -599,7 +599,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         </button>
                       </div>
                       {documents.length === 0 ? (
-                        <p className="py-6 text-center text-xs text-[#666]">
+                        <p className="py-6 text-center text-xs text-muted-foreground">
                           No incoming documents yet.
                         </p>
                       ) : (
@@ -610,8 +610,8 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                               key={doc.id}
                             >
                               <div className="min-w-0 pr-3">
-                                <p className="truncate font-medium text-[#1c1c1c]">{doc.filename}</p>
-                                <p className="text-[11px] text-[#666]">
+                                <p className="truncate font-medium text-foreground">{doc.filename}</p>
+                                <p className="text-[11px] text-muted-foreground">
                                   {doc.customer_name} · {formatDateTime(doc.created_at)}
                                 </p>
                               </div>
@@ -621,7 +621,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                                   tone={doc.status === 'printed' ? 'success' : 'warning'}
                                 />
                                 <button
-                                  className="rounded border border-[#d4d4d4] px-2 py-1 text-[11px] font-medium hover:bg-[#f5f5f5]"
+                                  className="rounded border border-border-strong px-2 py-1 text-[11px] font-medium hover:bg-muted"
                                   onClick={() => setPreviewDoc(doc)}
                                   type="button"
                                 >
@@ -636,39 +636,39 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
 
                     {/* Connection & Subscription Status */}
                     <div className="flex flex-col gap-6">
-                      <section className="rounded-lg border border-[#e5e5e5] bg-white p-5">
-                        <h2 className="text-sm font-semibold text-[#1c1c1c]">Connection Status</h2>
+                      <section className="rounded-lg border border-border bg-white p-5">
+                        <h2 className="text-sm font-semibold text-foreground">Connection Status</h2>
                         <div className="mt-3 space-y-2.5 text-xs">
                           <div className="flex items-center justify-between">
-                            <span className="text-[#555]">WhatsApp Intake</span>
+                            <span className="text-muted-foreground">WhatsApp Intake</span>
                             <StatusBadge
                               label={waStatus.state === 'ready' ? 'Connected' : 'Disconnected'}
                               tone={waStatus.state === 'ready' ? 'success' : 'neutral'}
                             />
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-[#555]">Available Printers</span>
-                            <span className="font-medium text-[#1c1c1c]">
+                            <span className="text-muted-foreground">Available Printers</span>
+                            <span className="font-medium text-foreground">
                               {printers.length} detected
                             </span>
                           </div>
                         </div>
                       </section>
 
-                      <section className="rounded-lg border border-[#e5e5e5] bg-white p-5">
+                      <section className="rounded-lg border border-border bg-white p-5">
                         <div className="flex items-center justify-between">
-                          <h2 className="text-sm font-semibold text-[#1c1c1c]">
+                          <h2 className="text-sm font-semibold text-foreground">
                             Subscription Overview
                           </h2>
                           <button
-                            className="text-xs font-medium text-[#1c1c1c] underline"
+                            className="text-xs font-medium text-foreground underline"
                             onClick={() => setActiveNav('subscription')}
                             type="button"
                           >
                             Manage Subscription
                           </button>
                         </div>
-                        <p className="mt-2 text-xs text-[#666]">
+                        <p className="mt-2 text-xs text-muted-foreground">
                           {subscription?.active
                             ? `${subscription.status === 'trial' ? '30-Day Free Trial' : 'Monthly Plan'} · ${subscription.days_remaining} days remaining`
                             : 'Your trial or subscription has expired. Renew to continue printing.'}
@@ -686,18 +686,18 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                     <div className="flex flex-1 items-center gap-2">
                       <div className="relative max-w-xs flex-1">
                         <Search
-                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#888]"
+                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                           size={14}
                         />
                         <input
-                          className="h-9 w-full rounded-md border border-[#d4d4d4] bg-white pl-9 pr-3 text-xs focus:border-[#1c1c1c] focus:outline-none"
+                          className="h-9 w-full rounded-md border border-border-strong bg-white pl-9 pr-3 text-xs focus:border-primary focus:outline-none"
                           onChange={(e) => setDocSearch(e.target.value)}
                           placeholder="Search filename or customer..."
                           value={docSearch}
                         />
                       </div>
                       <select
-                        className="h-9 rounded-md border border-[#d4d4d4] bg-white px-3 text-xs"
+                        className="h-9 rounded-md border border-border-strong bg-white px-3 text-xs"
                         onChange={(e) =>
                           setDocStatusFilter(e.target.value as 'all' | 'pending' | 'printed')
                         }
@@ -710,7 +710,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                     </div>
 
                     <button
-                      className="inline-flex h-9 items-center gap-2 rounded-md bg-[#f28c28] px-3.5 text-xs font-semibold text-[#1c1c1c] hover:bg-[#e07b19]"
+                      className="inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3.5 text-xs font-semibold text-foreground hover:bg-accent-hover"
                       onClick={handleImportDocuments}
                       type="button"
                     >
@@ -723,7 +723,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                     <EmptyState
                       action={
                         <button
-                          className="inline-flex items-center gap-2 rounded-md bg-[#1c1c1c] px-4 py-2 text-xs font-medium text-white"
+                          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white"
                           onClick={handleImportDocuments}
                           type="button"
                         >
@@ -736,9 +736,9 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       title="No incoming documents"
                     />
                   ) : (
-                    <div className="overflow-hidden rounded-lg border border-[#e5e5e5] bg-white">
+                    <div className="overflow-hidden rounded-lg border border-border bg-white">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#e5e5e5] bg-[#fafafa] text-[#555]">
+                        <thead className="border-b border-border bg-background text-muted-foreground">
                           <tr>
                             <th className="px-4 py-3 font-medium">File Name</th>
                             <th className="px-4 py-3 font-medium">Customer</th>
@@ -750,13 +750,13 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         </thead>
                         <tbody className="divide-y divide-[#f0f0f0]">
                           {filteredDocuments.map((doc) => (
-                            <tr key={doc.id} className="hover:bg-[#fafafa]">
-                              <td className="px-4 py-3 font-medium text-[#1c1c1c]">
+                            <tr key={doc.id} className="hover:bg-background">
+                              <td className="px-4 py-3 font-medium text-foreground">
                                 {doc.filename}
                               </td>
                               <td className="px-4 py-3">
                                 <select
-                                  className="rounded border border-[#d4d4d4] bg-white px-2 py-1 text-[11px]"
+                                  className="rounded border border-border-strong bg-white px-2 py-1 text-[11px]"
                                   onChange={(e) => handleAssignCustomer(doc.id, e.target.value)}
                                   value={doc.customer_id ?? ''}
                                 >
@@ -768,20 +768,20 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                                   ))}
                                 </select>
                               </td>
-                              <td className="px-4 py-3 capitalize text-[#666]">{doc.source}</td>
+                              <td className="px-4 py-3 capitalize text-muted-foreground">{doc.source}</td>
                               <td className="px-4 py-3">
                                 <StatusBadge
                                   label={doc.status}
                                   tone={doc.status === 'printed' ? 'success' : 'warning'}
                                 />
                               </td>
-                              <td className="px-4 py-3 text-[#666]">
+                              <td className="px-4 py-3 text-muted-foreground">
                                 {formatDateTime(doc.created_at)}
                               </td>
                               <td className="px-4 py-3 text-right">
                                 <div className="inline-flex items-center gap-2">
                                   <button
-                                    className="rounded bg-[#1c1c1c] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#333]"
+                                    className="rounded bg-primary px-2.5 py-1 text-[11px] font-medium text-white hover:bg-primary-hover"
                                     onClick={() => setPreviewDoc(doc)}
                                     type="button"
                                   >
@@ -789,7 +789,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                                   </button>
                                   <button
                                     aria-label="Delete document"
-                                    className="rounded border border-[#d4d4d4] p-1 text-[#666] hover:bg-red-50 hover:text-red-600"
+                                    className="rounded border border-border-strong p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600"
                                     onClick={() => setConfirmDeleteDoc(doc)}
                                     type="button"
                                   >
@@ -812,18 +812,18 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="relative max-w-xs flex-1">
                       <Search
-                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#888]"
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                         size={14}
                       />
                       <input
-                        className="h-9 w-full rounded-md border border-[#d4d4d4] bg-white pl-9 pr-3 text-xs focus:border-[#1c1c1c] focus:outline-none"
+                        className="h-9 w-full rounded-md border border-border-strong bg-white pl-9 pr-3 text-xs focus:border-primary focus:outline-none"
                         onChange={(e) => setCustomerSearch(e.target.value)}
                         placeholder="Search customers..."
                         value={customerSearch}
                       />
                     </div>
                     <button
-                      className="inline-flex h-9 items-center gap-2 rounded-md bg-[#1c1c1c] px-3.5 text-xs font-medium text-white hover:bg-[#333]"
+                      className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3.5 text-xs font-medium text-white hover:bg-primary-hover"
                       onClick={() => {
                         setEditingCustomer(null)
                         setCustomerName('')
@@ -839,13 +839,13 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
 
                   {showCustomerForm && (
                     <form
-                      className="flex flex-wrap items-end gap-3 rounded-lg border border-[#e5e5e5] bg-white p-4"
+                      className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-white p-4"
                       onSubmit={handleSaveCustomer}
                     >
                       <div className="min-w-[200px] flex-1">
                         <label className="mb-1 block text-xs font-medium">Customer Name *</label>
                         <input
-                          className="h-9 w-full rounded-md border border-[#d4d4d4] px-3 text-xs"
+                          className="h-9 w-full rounded-md border border-border-strong px-3 text-xs"
                           onChange={(e) => setCustomerName(e.target.value)}
                           placeholder="Full name"
                           required
@@ -855,20 +855,20 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       <div className="min-w-[180px] flex-1">
                         <label className="mb-1 block text-xs font-medium">Mobile Number</label>
                         <input
-                          className="h-9 w-full rounded-md border border-[#d4d4d4] px-3 text-xs"
+                          className="h-9 w-full rounded-md border border-border-strong px-3 text-xs"
                           onChange={(e) => setCustomerMobile(e.target.value)}
                           placeholder="+919876543210"
                           value={customerMobile}
                         />
                       </div>
                       <button
-                        className="h-9 rounded-md bg-[#f28c28] px-4 text-xs font-semibold text-[#1c1c1c]"
+                        className="h-9 rounded-md bg-accent px-4 text-xs font-semibold text-foreground"
                         type="submit"
                       >
                         {editingCustomer ? 'Update' : 'Save Customer'}
                       </button>
                       <button
-                        className="h-9 rounded-md border border-[#d4d4d4] px-3 text-xs"
+                        className="h-9 rounded-md border border-border-strong px-3 text-xs"
                         onClick={() => setShowCustomerForm(false)}
                         type="button"
                       >
@@ -884,9 +884,9 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       title="No customers found"
                     />
                   ) : (
-                    <div className="overflow-hidden rounded-lg border border-[#e5e5e5] bg-white">
+                    <div className="overflow-hidden rounded-lg border border-border bg-white">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#e5e5e5] bg-[#fafafa] text-[#555]">
+                        <thead className="border-b border-border bg-background text-muted-foreground">
                           <tr>
                             <th className="px-4 py-3 font-medium">Name</th>
                             <th className="px-4 py-3 font-medium">Mobile</th>
@@ -896,15 +896,15 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         </thead>
                         <tbody className="divide-y divide-[#f0f0f0]">
                           {filteredCustomers.map((c) => (
-                            <tr key={c.id} className="hover:bg-[#fafafa]">
+                            <tr key={c.id} className="hover:bg-background">
                               <td className="px-4 py-3 font-medium">{c.name}</td>
-                              <td className="px-4 py-3 text-[#666]">{c.mobile || '—'}</td>
+                              <td className="px-4 py-3 text-muted-foreground">{c.mobile || '—'}</td>
                               <td className="px-4 py-3">{c.document_count}</td>
                               <td className="px-4 py-3 text-right">
                                 <div className="inline-flex gap-2">
                                   <button
                                     aria-label="Edit customer"
-                                    className="rounded border border-[#d4d4d4] p-1 text-[#555] hover:bg-[#f5f5f5]"
+                                    className="rounded border border-border-strong p-1 text-muted-foreground hover:bg-muted"
                                     onClick={() => {
                                       setEditingCustomer(c)
                                       setCustomerName(c.name)
@@ -917,7 +917,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                                   </button>
                                   <button
                                     aria-label="Delete customer"
-                                    className="rounded border border-[#d4d4d4] p-1 text-[#555] hover:bg-red-50 hover:text-red-600"
+                                    className="rounded border border-border-strong p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600"
                                     onClick={() => setConfirmDeleteCustomer(c)}
                                     type="button"
                                   >
@@ -942,8 +942,8 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       <button
                         className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize ${
                           queueFilter === s
-                            ? 'bg-[#1c1c1c] text-white'
-                            : 'border border-[#d4d4d4] bg-white text-[#555]'
+                            ? 'bg-primary text-on-primary'
+                            : 'border border-border-strong bg-white text-muted-foreground'
                         }`}
                         key={s}
                         onClick={() => setQueueFilter(s)}
@@ -961,9 +961,9 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       title="Print queue is empty"
                     />
                   ) : (
-                    <div className="overflow-hidden rounded-lg border border-[#e5e5e5] bg-white">
+                    <div className="overflow-hidden rounded-lg border border-border bg-white">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#e5e5e5] bg-[#fafafa] text-[#555]">
+                        <thead className="border-b border-border bg-background text-muted-foreground">
                           <tr>
                             <th className="px-4 py-3 font-medium">Document</th>
                             <th className="px-4 py-3 font-medium">Customer</th>
@@ -976,7 +976,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                           {filteredQueue.map((job) => (
                             <tr key={job.id}>
                               <td className="px-4 py-3 font-medium">{job.filename}</td>
-                              <td className="px-4 py-3 text-[#666]">{job.customer_name}</td>
+                              <td className="px-4 py-3 text-muted-foreground">{job.customer_name}</td>
                               <td className="px-4 py-3">{job.copies}</td>
                               <td className="px-4 py-3">
                                 <StatusBadge
@@ -994,7 +994,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                                 <div className="inline-flex gap-2">
                                   {job.status === 'failed' && (
                                     <button
-                                      className="inline-flex items-center gap-1 rounded border border-[#d4d4d4] px-2 py-1 text-[11px]"
+                                      className="inline-flex items-center gap-1 rounded border border-border-strong px-2 py-1 text-[11px]"
                                       onClick={() => handleUpdateJobStatus(job.id, 'pending')}
                                       type="button"
                                     >
@@ -1004,7 +1004,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                                   )}
                                   {job.status === 'pending' && (
                                     <button
-                                      className="rounded border border-[#d4d4d4] px-2 py-1 text-[11px] text-red-600"
+                                      className="rounded border border-border-strong px-2 py-1 text-[11px] text-red-600"
                                       onClick={() => handleUpdateJobStatus(job.id, 'cancelled')}
                                       type="button"
                                     >
@@ -1028,18 +1028,18 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                   <div className="flex flex-wrap gap-3">
                     <div className="relative max-w-xs flex-1">
                       <Search
-                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#888]"
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                         size={14}
                       />
                       <input
-                        className="h-9 w-full rounded-md border border-[#d4d4d4] bg-white pl-9 pr-3 text-xs focus:border-[#1c1c1c] focus:outline-none"
+                        className="h-9 w-full rounded-md border border-border-strong bg-white pl-9 pr-3 text-xs focus:border-primary focus:outline-none"
                         onChange={(e) => setHistorySearch(e.target.value)}
                         placeholder="Search history..."
                         value={historySearch}
                       />
                     </div>
                     <select
-                      className="h-9 rounded-md border border-[#d4d4d4] bg-white px-3 text-xs"
+                      className="h-9 rounded-md border border-border-strong bg-white px-3 text-xs"
                       onChange={(e) =>
                         setHistoryDateFilter(e.target.value as 'all' | 'today' | '7days')
                       }
@@ -1058,9 +1058,9 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       title="No print history"
                     />
                   ) : (
-                    <div className="overflow-hidden rounded-lg border border-[#e5e5e5] bg-white">
+                    <div className="overflow-hidden rounded-lg border border-border bg-white">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#e5e5e5] bg-[#fafafa] text-[#555]">
+                        <thead className="border-b border-border bg-background text-muted-foreground">
                           <tr>
                             <th className="px-4 py-3 font-medium">Document</th>
                             <th className="px-4 py-3 font-medium">Customer</th>
@@ -1073,7 +1073,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                           {filteredHistory.map((job) => (
                             <tr key={job.id}>
                               <td className="px-4 py-3 font-medium">{job.filename}</td>
-                              <td className="px-4 py-3 text-[#666]">{job.customer_name}</td>
+                              <td className="px-4 py-3 text-muted-foreground">{job.customer_name}</td>
                               <td className="px-4 py-3">{job.copies}</td>
                               <td className="px-4 py-3">
                                 <StatusBadge
@@ -1081,7 +1081,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                                   tone={job.status === 'completed' ? 'success' : 'neutral'}
                                 />
                               </td>
-                              <td className="px-4 py-3 text-[#666]">
+                              <td className="px-4 py-3 text-muted-foreground">
                                 {formatDateTime(job.created_at)}
                               </td>
                             </tr>
@@ -1109,21 +1109,21 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
               {activeNav === 'settings' && (
                 <div className="grid gap-6 lg:grid-cols-2">
                   {/* WhatsApp Connection */}
-                  <section className="rounded-lg border border-[#e5e5e5] bg-white p-5">
+                  <section className="rounded-lg border border-border bg-white p-5">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-sm font-semibold text-[#1c1c1c]">WhatsApp Intake</h2>
+                      <h2 className="text-sm font-semibold text-foreground">WhatsApp Intake</h2>
                       <StatusBadge
                         label={waStatus.state === 'ready' ? 'Connected' : waStatus.state}
                         tone={waStatus.state === 'ready' ? 'success' : 'neutral'}
                       />
                     </div>
-                    <p className="mt-1 text-xs text-[#666]">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Connect WhatsApp to receive customer PDFs and images directly into PrintDesk.
                     </p>
                     <div className="mt-4">
                       {waStatus.state === 'ready' ? (
                         <button
-                          className="rounded-md border border-[#d4d4d4] px-3.5 py-2 text-xs font-medium hover:bg-[#f5f5f5]"
+                          className="rounded-md border border-border-strong px-3.5 py-2 text-xs font-medium hover:bg-muted"
                           onClick={() =>
                             window.api.whatsapp
                               .disconnect()
@@ -1136,7 +1136,7 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         </button>
                       ) : (
                         <button
-                          className="inline-flex items-center gap-2 rounded-md bg-[#1c1c1c] px-3.5 py-2 text-xs font-medium text-white disabled:opacity-60"
+                          className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white disabled:opacity-60"
                           disabled={waStatus.state === 'connecting'}
                           onClick={() => {
                             setWaStatus({ state: 'connecting', progress: 'Starting WhatsApp...' })
@@ -1160,18 +1160,18 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                       )}
                     </div>
                     {waStatus.state === 'connecting' && (
-                      <p aria-live="polite" className="mt-3 text-xs text-[#666]">
+                      <p aria-live="polite" className="mt-3 text-xs text-muted-foreground">
                         {waStatus.progress ?? 'Starting WhatsApp Web...'}
                       </p>
                     )}
                     {waStatus.state === 'connecting' && waStatus.progress && (
-                      <p className="mt-3 text-xs text-[#666]">{waStatus.progress}</p>
+                      <p className="mt-3 text-xs text-muted-foreground">{waStatus.progress}</p>
                     )}
                     {waStatus.state === 'error' && waStatus.error && (
                       <p className="mt-3 text-xs text-red-600">{waStatus.error}</p>
                     )}
                     {waStatus.state === 'qr' && waStatus.qrDataUrl && (
-                      <div className="mt-4 inline-block rounded-lg border border-[#e5e5e5] p-3">
+                      <div className="mt-4 inline-block rounded-lg border border-border p-3">
                         <p className="mb-2 flex items-center gap-1.5 text-[11px] font-medium">
                           <QrCode size={13} /> Scan with WhatsApp
                         </p>
@@ -1181,17 +1181,17 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                   </section>
 
                   {/* Printers & Defaults */}
-                  <section className="rounded-lg border border-[#e5e5e5] bg-white p-5">
-                    <h2 className="text-sm font-semibold text-[#1c1c1c]">
+                  <section className="rounded-lg border border-border bg-white p-5">
+                    <h2 className="text-sm font-semibold text-foreground">
                       Printers &amp; Default Settings
                     </h2>
                     <div className="mt-5 flex flex-col gap-5 text-xs">
                       <div>
-                        <label className="mb-1.5 block font-medium text-[#1c1c1c]">
+                        <label className="mb-1.5 block font-medium text-foreground">
                           Default Printer
                         </label>
                         <select
-                          className="h-9 w-full rounded-md border border-[#d4d4d4] bg-white px-3 text-xs"
+                          className="h-9 w-full rounded-md border border-border-strong bg-white px-3 text-xs"
                           onChange={(e) => handleSaveSetting('default_printer', e.target.value)}
                           value={appSettings.default_printer ?? ''}
                         >
@@ -1204,11 +1204,11 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1.5 block font-medium text-[#1c1c1c]">
+                        <label className="mb-1.5 block font-medium text-foreground">
                           Default Color Mode
                         </label>
                         <select
-                          className="h-9 w-full rounded-md border border-[#d4d4d4] bg-white px-3 text-xs"
+                          className="h-9 w-full rounded-md border border-border-strong bg-white px-3 text-xs"
                           onChange={(e) => handleSaveSetting('default_color', e.target.value)}
                           value={appSettings.default_color ?? 'color'}
                         >
@@ -1220,17 +1220,17 @@ function Dashboard({ onLogout }: DashboardProps): ReactElement {
                   </section>
 
                   {/* Shop Info */}
-                  <section className="rounded-lg border border-[#e5e5e5] bg-white p-5 lg:col-span-2">
-                    <h2 className="text-sm font-semibold text-[#1c1c1c]">Shop Information</h2>
-                    <div className="mt-4 grid gap-4 text-xs text-[#555] sm:grid-cols-3">
+                  <section className="rounded-lg border border-border bg-white p-5 lg:col-span-2">
+                    <h2 className="text-sm font-semibold text-foreground">Shop Information</h2>
+                    <div className="mt-4 grid gap-4 text-xs text-muted-foreground sm:grid-cols-3">
                       <p>
-                        <strong className="text-[#1c1c1c]">Shop:</strong> {shopName}
+                        <strong className="text-foreground">Shop:</strong> {shopName}
                       </p>
                       <p>
-                        <strong className="text-[#1c1c1c]">Owner:</strong> {ownerName}
+                        <strong className="text-foreground">Owner:</strong> {ownerName}
                       </p>
                       <p>
-                        <strong className="text-[#1c1c1c]">Local Storage:</strong> PrintDesk/data/
+                        <strong className="text-foreground">Local Storage:</strong> PrintDesk/data/
                       </p>
                     </div>
                   </section>

@@ -166,14 +166,14 @@ function App(): ReactElement {
       {toastMessage && (
         <div
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-lg border border-[#e5e5e5] bg-white px-4 py-3 text-xs font-medium text-[#1c1c1c] shadow-lg"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-lg border border-border bg-white px-4 py-3 text-xs font-medium text-foreground shadow-lg"
           role="status"
         >
-          <CheckCircle2 aria-hidden="true" className="shrink-0 text-[#1c1c1c]" size={16} />
+          <CheckCircle2 aria-hidden="true" className="shrink-0 text-foreground" size={16} />
           <span>{toastMessage}</span>
           <button
             aria-label="Dismiss notification"
-            className="ml-1 rounded p-0.5 text-[#666] hover:text-[#1c1c1c]"
+            className="ml-1 rounded p-0.5 text-muted-foreground hover:text-foreground"
             onClick={() => setToastMessage(null)}
             type="button"
           >

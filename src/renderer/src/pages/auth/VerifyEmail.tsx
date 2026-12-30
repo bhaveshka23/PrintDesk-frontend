@@ -193,7 +193,7 @@ function VerifyEmail({ email, onChangeEmail, onVerified }: VerifyEmailProps): Re
           <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
             Verify Your Email
           </h1>
-          <p className="mt-3 text-sm leading-6 text-[#c0c0c4]">
+          <p className="mt-3 text-sm leading-6 text-shell-muted">
             We&apos;ve sent a verification code to your registered email address. Enter the code
             below to continue.
           </p>
@@ -205,7 +205,7 @@ function VerifyEmail({ email, onChangeEmail, onVerified }: VerifyEmailProps): Re
                 <input
                   aria-label={`Verification digit ${index + 1}`}
                   autoComplete={index === 0 ? 'one-time-code' : 'off'}
-                  className="h-12 w-full rounded-md border border-[#55555b] bg-[#262629] text-center text-lg font-semibold text-white outline-none transition-colors focus:border-[#F28C28] focus:ring-1 focus:ring-[#F28C28]"
+                  className="h-12 w-full rounded-md border border-shell-border bg-[#262629] text-center text-lg font-semibold text-white outline-none transition-colors focus:border-[#F28C28] focus:ring-1 focus:ring-[#F28C28]"
                   inputMode="numeric"
                   key={index}
                   maxLength={1}
@@ -228,7 +228,7 @@ function VerifyEmail({ email, onChangeEmail, onVerified }: VerifyEmailProps): Re
             )}
 
             <button
-              className="mt-5 inline-flex h-11 min-w-[180px] items-center justify-center gap-2 rounded-md border border-[#F28C28] bg-[#F28C28] px-5 text-sm font-semibold text-[#1C1B20] transition-colors hover:border-[#df7614] hover:bg-[#df7614] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F28C28] disabled:cursor-wait disabled:opacity-70"
+              className="mt-5 inline-flex h-11 min-w-[180px] items-center justify-center gap-2 rounded-md border border-[#F28C28] bg-[#F28C28] px-5 text-sm font-semibold text-[#1C1B20] transition-colors hover:border-[#df7614] hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F28C28] disabled:cursor-wait disabled:opacity-70"
               disabled={isVerifying}
               type="submit"
             >
@@ -246,7 +246,7 @@ function VerifyEmail({ email, onChangeEmail, onVerified }: VerifyEmailProps): Re
             </button>
           </form>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#b8b8bc]">
+          <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-shell-muted">
             <span>
               {secondsRemaining > 0
                 ? `Resend OTP in ${String(Math.floor(secondsRemaining / 60)).padStart(2, '0')}:${String(secondsRemaining % 60).padStart(2, '0')}`
@@ -263,7 +263,7 @@ function VerifyEmail({ email, onChangeEmail, onVerified }: VerifyEmailProps): Re
           </div>
 
           <p
-            className="mt-5 border-l-2 border-[#F28C28] bg-[#242428] px-3 py-2 text-[11px] leading-5 text-[#c0c0c4]"
+            className="mt-5 border-l-2 border-[#F28C28] bg-shell-soft px-3 py-2 text-[11px] leading-5 text-shell-muted"
             role="note"
           >
             Temporary demo verification. Use code <strong className="text-white">{DEMO_OTP}</strong>

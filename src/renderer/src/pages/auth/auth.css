@@ -1,16 +1,13 @@
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
-
 .auth-screen__waves {
   background-image: url('../../assets/wavy-lines.svg');
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
-  opacity: 0.18;
+  opacity: 0.14;
 }
 
 .auth-screen__field:focus-visible {
-  outline: 2px solid #1c1c1c;
+  outline: 2px solid var(--color-ring);
   outline-offset: 1px;
 }
 

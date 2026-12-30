@@ -32,7 +32,7 @@ export default function UpdateBanner(): ReactElement | null {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-5 left-5 z-50 flex max-w-sm items-center gap-3 rounded-lg border border-[#e5e5e5] bg-white px-4 py-3 text-xs text-[#1c1c1c] shadow-lg"
+      className="fixed bottom-5 left-5 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 text-xs text-foreground shadow-lg backdrop-blur-md"
       role="status"
     >
       <div className="min-w-0 flex-1">
@@ -45,9 +45,9 @@ export default function UpdateBanner(): ReactElement | null {
               Downloading update{status.version ? ` v${status.version}` : ''} ({status.percent ?? 0}
               %)
             </p>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#e5e5e5]">
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full bg-[#1c1c1c] transition-all"
+                className="h-full bg-primary transition-all duration-150"
                 style={{ width: `${status.percent ?? 0}%` }}
               />
             </div>
@@ -57,7 +57,7 @@ export default function UpdateBanner(): ReactElement | null {
           <div className="flex items-center gap-3">
             <span className="font-medium">Update v{status.version} ready to install.</span>
             <button
-              className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#1c1c1c] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#333]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hover"
               onClick={() => window.api.updater?.install()}
               type="button"
             >
@@ -68,15 +68,15 @@ export default function UpdateBanner(): ReactElement | null {
         )}
         {status.state === 'error' && (
           <div className="flex items-center gap-2">
-            <Download className="shrink-0 text-red-600" size={14} />
-            <span className="truncate text-red-600">{status.error || 'Update check failed.'}</span>
+            <Download className="shrink-0 text-destructive" size={14} />
+            <span className="truncate text-destructive">{status.error || 'Update check failed.'}</span>
           </div>
         )}
       </div>
 
       <button
         aria-label="Dismiss update notification"
-        className="rounded p-0.5 text-[#666] hover:text-[#1c1c1c]"
+        className="cursor-pointer rounded-md p-0.5 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
         onClick={() => setDismissed(true)}
         type="button"
       >

@@ -57,33 +57,33 @@ function Login({
   }
 
   return (
-    <main className="auth-screen flex min-h-screen w-full flex-col bg-white text-[#1c1c1c]">
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#e5e5e5] bg-[#fafafa] px-6">
+    <main className="auth-screen flex min-h-screen w-full flex-col bg-white text-foreground">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-background px-6">
         <button
-          className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-medium text-[#555] transition-colors hover:text-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1c1c1c]"
+          className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1c1c1c]"
           onClick={onBackToWelcome}
           type="button"
         >
           <ArrowLeft aria-hidden="true" size={14} />
           Back to Welcome
         </button>
-        <span className="text-xs font-medium text-[#666]">PrintDesk · Sign In</span>
+        <span className="text-xs font-medium text-muted-foreground">PrintDesk · Sign In</span>
       </header>
 
       <div className="flex flex-1 items-center justify-center px-8 py-10">
         <div className="w-full max-w-[780px]">
           <div className="mb-8">
-            <h1 className="text-xl font-semibold tracking-tight text-[#1c1c1c]">Welcome Back</h1>
-            <p className="mt-1 text-xs text-[#666]">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">Welcome Back</h1>
+            <p className="mt-1 text-xs text-muted-foreground">
               Sign in to continue managing your printing shop.
             </p>
           </div>
 
           <form className="space-y-8" noValidate onSubmit={handleSubmit}>
-            <section className="grid gap-6 border-t border-[#e5e5e5] pt-7 md:grid-cols-[220px_1fr]">
+            <section className="grid gap-6 border-t border-border pt-7 md:grid-cols-[220px_1fr]">
               <div>
-                <h2 className="text-sm font-semibold text-[#1c1c1c]">Account Credentials</h2>
-                <p className="mt-1 text-xs leading-5 text-[#666]">
+                <h2 className="text-sm font-semibold text-foreground">Account Credentials</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   Enter the email address and password for your PrintDesk account.
                 </p>
               </div>
@@ -91,17 +91,17 @@ function Login({
               <div className="flex flex-col gap-5">
                 <div>
                   <label
-                    className="mb-2 block text-xs font-medium text-[#1c1c1c]"
+                    className="mb-2 block text-xs font-medium text-foreground"
                     htmlFor="login-email"
                   >
-                    Email Address <span className="text-[#666]">*</span>
+                    Email Address <span className="text-muted-foreground">*</span>
                   </label>
                   <input
                     aria-describedby={emailError ? 'login-email-error' : undefined}
                     aria-invalid={Boolean(emailError)}
                     autoComplete="email"
-                    className={`auth-screen__field h-11 w-full rounded-md border bg-white px-3.5 text-[13px] text-[#1c1c1c] placeholder:text-[#888] transition-colors focus:border-[#1c1c1c] focus:outline-none ${
-                      emailError ? 'border-[#1c1c1c] bg-[#fafafa]' : 'border-[#d4d4d4]'
+                    className={`auth-screen__field h-11 w-full rounded-md border bg-white px-3.5 text-[13px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${
+                      emailError ? 'border-primary bg-background' : 'border-border-strong'
                     }`}
                     id="login-email"
                     onBlur={() => setTouched((current) => ({ ...current, email: true }))}
@@ -119,18 +119,18 @@ function Login({
 
                 <div>
                   <label
-                    className="mb-2 block text-xs font-medium text-[#1c1c1c]"
+                    className="mb-2 block text-xs font-medium text-foreground"
                     htmlFor="login-password"
                   >
-                    Password <span className="text-[#666]">*</span>
+                    Password <span className="text-muted-foreground">*</span>
                   </label>
                   <div className="relative">
                     <input
                       aria-describedby={passwordError ? 'login-password-error' : undefined}
                       aria-invalid={Boolean(passwordError)}
                       autoComplete="current-password"
-                      className={`auth-screen__field h-11 w-full rounded-md border bg-white px-3.5 pr-11 text-[13px] text-[#1c1c1c] placeholder:text-[#888] transition-colors focus:border-[#1c1c1c] focus:outline-none ${
-                        passwordError ? 'border-[#1c1c1c] bg-[#fafafa]' : 'border-[#d4d4d4]'
+                      className={`auth-screen__field h-11 w-full rounded-md border bg-white px-3.5 pr-11 text-[13px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${
+                        passwordError ? 'border-primary bg-background' : 'border-border-strong'
                       }`}
                       id="login-password"
                       onBlur={() => setTouched((current) => ({ ...current, password: true }))}
@@ -145,7 +145,7 @@ function Login({
                     />
                     <button
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute inset-y-0 right-2 rounded border-0 bg-transparent p-1 text-[#666] hover:text-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
+                      className="absolute inset-y-0 right-2 rounded border-0 bg-transparent p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
                       onClick={() => setShowPassword((current) => !current)}
                       type="button"
                     >
@@ -169,7 +169,7 @@ function Login({
                     Remember Me
                   </label>
                   <button
-                    className="border-0 bg-transparent p-0 font-medium text-[#1c1c1c] underline decoration-[#9a9a9a] underline-offset-2 hover:decoration-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
+                    className="border-0 bg-transparent p-0 font-medium text-foreground underline decoration-[#9a9a9a] underline-offset-2 hover:decoration-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
                     onClick={() => onForgotPassword(email)}
                     type="button"
                   >
@@ -180,16 +180,16 @@ function Login({
             </section>
 
             {submitError && (
-              <p className="text-xs font-medium text-[#1c1c1c]" role="alert">
+              <p className="text-xs font-medium text-foreground" role="alert">
                 {submitError}
               </p>
             )}
 
-            <div className="flex items-center justify-between border-t border-[#e5e5e5] pt-6">
-              <p className="text-xs text-[#666]">
+            <div className="flex items-center justify-between border-t border-border pt-6">
+              <p className="text-xs text-muted-foreground">
                 Don&apos;t have an account?{' '}
                 <button
-                  className="border-0 bg-transparent p-0 font-semibold text-[#1c1c1c] underline decoration-[#9a9a9a] underline-offset-2 hover:decoration-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
+                  className="border-0 bg-transparent p-0 font-semibold text-foreground underline decoration-[#9a9a9a] underline-offset-2 hover:decoration-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-[#1c1c1c]"
                   onClick={onCreateAccount}
                   type="button"
                 >
@@ -198,7 +198,7 @@ function Login({
               </p>
 
               <button
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#1c1c1c] bg-[#1c1c1c] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#303030] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c1c1c] disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-primary bg-primary px-5 text-[13px] font-medium text-white transition-colors hover:bg-shell-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c1c1c] disabled:cursor-wait disabled:opacity-70"
                 disabled={isSubmitting}
                 type="submit"
               >

@@ -20,7 +20,7 @@ function ForgotPassword({
 
       <section className="relative z-10 w-full max-w-[420px]">
         <button
-          className="mb-8 inline-flex items-center gap-2 border-0 bg-transparent p-0 text-xs text-[#b8b8bc] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F28C28]"
+          className="mb-8 inline-flex items-center gap-2 border-0 bg-transparent p-0 text-xs text-shell-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F28C28]"
           onClick={onBackToLogin}
           type="button"
         >
@@ -38,7 +38,7 @@ function ForgotPassword({
         </div>
 
         <h1 className="text-3xl font-semibold tracking-tight text-white">Forgot Password</h1>
-        <p className="mt-3 text-sm leading-6 text-[#b8b8bc]">
+        <p className="mt-3 text-sm leading-6 text-shell-muted">
           Password recovery is not available in this temporary demo.
         </p>
         {email && (
@@ -46,11 +46,11 @@ function ForgotPassword({
             Account email: <span className="font-medium">{email}</span>
           </p>
         )}
-        <p className="mt-5 border-l-2 border-[#F28C28] bg-[#242428] px-3 py-2 text-xs leading-5 text-[#c0c0c4]">
+        <p className="mt-5 border-l-2 border-[#F28C28] bg-shell-soft px-3 py-2 text-xs leading-5 text-shell-muted">
           No password reset email has been sent.
         </p>
         <button
-          className="mt-6 inline-flex h-10 items-center justify-center rounded-md border border-[#55555b] bg-transparent px-4 text-xs font-medium text-white transition-colors hover:bg-[#303034] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F28C28]"
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-md border border-shell-border bg-transparent px-4 text-xs font-medium text-white transition-colors hover:bg-[#303034] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F28C28]"
           onClick={onBackToWelcome}
           type="button"
         >

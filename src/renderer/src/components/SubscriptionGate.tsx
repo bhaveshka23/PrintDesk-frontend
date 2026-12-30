@@ -54,19 +54,19 @@ export default function SubscriptionGate({
       className={
         isFullGate
           ? 'flex min-h-[70vh] items-center justify-center p-6'
-          : 'rounded-2xl border border-[#e5e5e5] bg-white p-6 shadow-xs'
+          : 'rounded-2xl border border-border bg-card p-6 shadow-xs'
       }
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#e5e5e5] bg-white p-7 shadow-sm">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-sm">
         <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1c1c1c] text-white">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-on-primary shadow-xs">
             {subscription?.active ? <CheckCircle2 size={22} /> : <Lock size={22} />}
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-[#1c1c1c]">
+            <h2 className="text-lg font-semibold text-foreground">
               {subscription?.active ? 'Active Monthly Plan' : 'Monthly Subscription'}
             </h2>
-            <p className="text-xs text-[#666666]">
+            <p className="text-xs text-muted-foreground">
               {subscription?.active
                 ? `${subscription.days_remaining} days remaining`
                 : 'Log in on the PrintDesk website to purchase or renew your ₹400/month plan.'}
@@ -74,12 +74,12 @@ export default function SubscriptionGate({
           </div>
         </div>
 
-        <div className="mb-5 rounded-xl bg-[#f7f7f7] p-4">
+        <div className="mb-5 rounded-xl border border-border bg-muted/60 p-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-sm font-medium text-[#444444]">PrintDesk Pro (30 Days)</span>
-            <span className="text-2xl font-bold text-[#1c1c1c]">₹400</span>
+            <span className="text-sm font-medium text-foreground">PrintDesk Pro (30 Days)</span>
+            <span className="text-2xl font-bold text-foreground">₹400</span>
           </div>
-          <ul className="mt-3 space-y-1.5 text-xs text-[#555555]">
+          <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground">
             <li>• Automatic WhatsApp document capture</li>
             <li>• Built-in Print Preview &amp; page/copy editing</li>
             <li>• Direct 1-click printing &amp; customer tracking</li>
@@ -87,14 +87,17 @@ export default function SubscriptionGate({
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div
+            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-destructive"
+            role="alert"
+          >
             {error}
           </div>
         )}
 
         <div className="space-y-2.5">
           <button
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1c1c1c] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#333333]"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-on-accent shadow-xs transition-colors duration-150 hover:bg-accent-hover"
             onClick={handleOpenWebsite}
             type="button"
           >
@@ -103,7 +106,7 @@ export default function SubscriptionGate({
           </button>
 
           <button
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d4d4d4] bg-white px-4 py-2.5 text-xs font-medium text-[#1c1c1c] transition hover:bg-[#f5f5f5] disabled:opacity-60"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-strong bg-card px-4 py-2.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
             disabled={refreshing}
             onClick={refreshStatus}
             type="button"
@@ -113,8 +116,8 @@ export default function SubscriptionGate({
           </button>
         </div>
 
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#777777]">
-          <ShieldCheck size={14} />
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+          <ShieldCheck className="text-emerald-600" size={14} />
           Payments are securely processed on the PrintDesk website via Razorpay.
         </p>
       </div>

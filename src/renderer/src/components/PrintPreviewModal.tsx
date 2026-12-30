@@ -103,17 +103,17 @@ export default function PrintPreviewModal({
     >
       <div className="flex h-[90vh] w-full max-w-6xl overflow-hidden rounded-2xl bg-white shadow-2xl">
         {/* Left: Preview */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f0f0f0]">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-muted">
           <div className="flex items-center justify-between gap-3 border-b border-[#e0e0e0] bg-white px-4 py-3">
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-[#1c1c1c]">{doc.filename}</h3>
-              <p className="truncate text-xs text-[#666666]">
+              <h3 className="truncate text-sm font-semibold text-foreground">{doc.filename}</h3>
+              <p className="truncate text-xs text-muted-foreground">
                 {doc.customer_name} • {doc.customer_mobile || 'No number'}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <button
-                className="rounded-lg border border-[#dddddd] px-2.5 py-1 text-xs hover:bg-[#f7f7f7]"
+                className="rounded-lg border border-border px-2.5 py-1 text-xs hover:bg-muted"
                 onClick={() => setRotation((r) => (r + 90) % 360)}
                 type="button"
               >
@@ -121,7 +121,7 @@ export default function PrintPreviewModal({
                 Rotate ({rotation}°)
               </button>
               <select
-                className="rounded-lg border border-[#dddddd] px-2 py-1 text-xs"
+                className="rounded-lg border border-border px-2 py-1 text-xs"
                 onChange={(e) => setZoom(Number(e.target.value))}
                 value={zoom}
               >
@@ -136,7 +136,7 @@ export default function PrintPreviewModal({
 
           <div className="flex flex-1 items-center justify-center overflow-auto p-6">
             {!dataUrl ? (
-              <p className="text-sm text-[#666666]">Loading preview...</p>
+              <p className="text-sm text-muted-foreground">Loading preview...</p>
             ) : isImage ? (
               <img
                 alt={doc.filename}
@@ -161,13 +161,13 @@ export default function PrintPreviewModal({
         </div>
 
         {/* Right: Print Settings / Edit Controls */}
-        <div className="flex w-80 shrink-0 flex-col justify-between overflow-y-auto border-l border-[#e5e5e5] bg-white p-5">
+        <div className="flex w-80 shrink-0 flex-col justify-between overflow-y-auto border-l border-border bg-white p-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <h4 className="text-base font-semibold text-[#1c1c1c]">Print Settings</h4>
+              <h4 className="text-base font-semibold text-foreground">Print Settings</h4>
               <button
                 aria-label="Close preview"
-                className="rounded-lg p-1.5 text-[#666666] hover:bg-[#f2f2f2]"
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#f2f2f2]"
                 onClick={onClose}
                 type="button"
               >
@@ -178,9 +178,9 @@ export default function PrintPreviewModal({
             <div className="space-y-3.5 text-sm">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#555555]">Copies</label>
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">Copies</label>
                   <input
-                    className="w-full rounded-lg border border-[#dddddd] px-3 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-border px-3 py-1.5 text-sm"
                     min={1}
                     max={999}
                     onChange={(e) => setCopies(Math.max(1, Number(e.target.value) || 1))}
@@ -189,9 +189,9 @@ export default function PrintPreviewModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#555555]">Paper Size</label>
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">Paper Size</label>
                   <select
-                    className="w-full rounded-lg border border-[#dddddd] px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
                     onChange={(e) =>
                       setPaperSize(e.target.value as 'A4' | 'A3' | 'Letter' | 'Legal')
                     }
@@ -207,11 +207,11 @@ export default function PrintPreviewModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#555555]">
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
                     Orientation
                   </label>
                   <select
-                    className="w-full rounded-lg border border-[#dddddd] px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
                     onChange={(e) => setLandscape(e.target.value === 'landscape')}
                     value={landscape ? 'landscape' : 'portrait'}
                   >
@@ -220,9 +220,9 @@ export default function PrintPreviewModal({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#555555]">Color Mode</label>
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">Color Mode</label>
                   <select
-                    className="w-full rounded-lg border border-[#dddddd] px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
                     onChange={(e) => setColor(e.target.value === 'color')}
                     value={color ? 'color' : 'bw'}
                   >
@@ -233,9 +233,9 @@ export default function PrintPreviewModal({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#555555]">Pages</label>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">Pages</label>
                 <select
-                  className="w-full rounded-lg border border-[#dddddd] px-2.5 py-1.5 text-sm"
+                  className="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
                   onChange={(e) => setPageRange(e.target.value as 'all' | 'custom')}
                   value={pageRange}
                 >
@@ -244,7 +244,7 @@ export default function PrintPreviewModal({
                 </select>
                 {pageRange === 'custom' && (
                   <input
-                    className="mt-2 w-full rounded-lg border border-[#dddddd] px-3 py-1.5 text-xs"
+                    className="mt-2 w-full rounded-lg border border-border px-3 py-1.5 text-xs"
                     onChange={(e) => setCustomPages(e.target.value)}
                     placeholder="e.g. 1-3, 5"
                     type="text"
@@ -255,11 +255,11 @@ export default function PrintPreviewModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#555555]">
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
                     Two-Sided
                   </label>
                   <select
-                    className="w-full rounded-lg border border-[#dddddd] px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
                     onChange={(e) =>
                       setDuplex(e.target.value as 'single' | 'longEdge' | 'shortEdge')
                     }
@@ -271,9 +271,9 @@ export default function PrintPreviewModal({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#555555]">Margins</label>
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">Margins</label>
                   <select
-                    className="w-full rounded-lg border border-[#dddddd] px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
                     onChange={(e) =>
                       setMargins(e.target.value as 'default' | 'none' | 'minimum')
                     }
@@ -296,7 +296,7 @@ export default function PrintPreviewModal({
 
           <div className="mt-5 space-y-2">
             <button
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1c1c1c] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#333333] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-[#333333] disabled:opacity-60"
               disabled={printing}
               onClick={handlePrint}
               type="button"
@@ -307,7 +307,7 @@ export default function PrintPreviewModal({
                 : `Print (${copies} ${copies === 1 ? 'copy' : 'copies'})`}
             </button>
             <button
-              className="w-full rounded-xl border border-[#dddddd] px-4 py-2.5 text-sm font-medium text-[#444444] hover:bg-[#f7f7f7]"
+              className="w-full rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-[#444444] hover:bg-muted"
               onClick={onClose}
               type="button"
             >
