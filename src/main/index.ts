@@ -58,29 +58,13 @@ function createWindow(): void {
     height: 670,
     show: false,
     autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
+    icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
       contextIsolation: true,
       nodeIntegration: false,
-      devTools: true
-    }
-  })
-
-   mainWindow.webContents.once('did-finish-load', () => {
-      mainWindow.webContents.openDevTools({
-        mode: 'detach'
-      })
-    })
-
-  mainWindow.webContents.on('before-input-event', (event, input) => {
-    if (
-      input.type === 'keyDown' &&
-      (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i'))
-    ) {
-      mainWindow.webContents.toggleDevTools()
-      event.preventDefault()
+      devTools: false
     }
   })
 
