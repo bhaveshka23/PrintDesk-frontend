@@ -1,57 +1,11 @@
-import { useState, type ReactElement } from 'react'
-import { CheckCircle2, CreditCard, Lock, ShieldCheck } from 'lucide-react'
-import {
-  createSubscriptionOrder,
-  getAuthSession,
-  verifySubscriptionPayment,
-  type SubscriptionStatus
-} from '../services/authApi'
+import { useEffect, useState, type ReactElement } from 'react'
+import { CheckCircle2, ExternalLink, Lock, RefreshCw, ShieldCheck } from 'lucide-react'
+import { getAuthSession, getSubscriptionStatus, type SubscriptionStatus } from '../services/authApi'
 
-interface RazorpayOptions {
-  key: string
-  amount: number
-  currency: string
-  name: string
-  description: string
-  order_id: string
-  prefill?: {
-    name?: string
-    email?: string
-    contact?: string
-  }
-  theme?: {
-    color?: string
-  }
-  handler: (response: {
-    razorpay_order_id: string
-    razorpay_payment_id: string
-    razorpay_signature: string
-  }) => void
-  modal?: {
-    ondismiss?: () => void
-  }
-}
-
-declare global {
-  interface Window {
-    Razorpay?: new (options: RazorpayOptions) => { open: () => void }
-  }
-}
-
-function loadRazorpayScript(): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true)
-      return
-    }
-    const script = document.createElement('script')
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-    script.async = true
-    script.onload = () => resolve(true)
-    script.onerror = () => resolve(false)
-    document.body.appendChild(script)
-  })
-}
+export const WEBSITE_SUBSCRIPTION_URL =
+  import.meta.env.VITE_WEBSITE_URL
+    ? `${import.meta.env.VITE_WEBSITE_URL}/?page=subscription`
+    : 'http://localhost:5174/?page=subscription'
 
 interface SubscriptionGateProps {
   subscription: SubscriptionStatus | null
@@ -64,79 +18,35 @@ export default function SubscriptionGate({
   onSubscribed,
   isFullGate = true
 }: SubscriptionGateProps): ReactElement {
-  const [loading, setLoading] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const session = getAuthSession()
 
-  async function handlePayNow(): Promise<void> {
-    if (!session?.access_token) {
-      setError('Please log in again to continue.')
-      return
-    }
-
-    setLoading(true)
+  async function refreshStatus(): Promise<void> {
+    if (!session?.access_token) return
+    setRefreshing(true)
     setError(null)
-
     try {
-      const loaded = await loadRazorpayScript()
-      if (!loaded || !window.Razorpay) {
-        throw new Error('Unable to load Razorpay Checkout. Check your internet connection.')
-      }
-
-      const order = await createSubscriptionOrder(session.access_token)
-
-      const originalClose = window.close
-      window.close = () => {}
-
-      const rzp = new window.Razorpay({
-        key: order.key_id,
-        amount: order.amount_paise,
-        currency: order.currency,
-        name: 'PrintDesk',
-        description: 'Monthly Shop Recharge (30 Days)',
-        order_id: order.order_id,
-        prefill: {
-          name: session.user.name,
-          email: session.user.email,
-          contact: session.user.mobile_no
-        },
-        theme: { color: '#1c1c1c' },
-        ...( { redirect: false } as Record<string, unknown> ),
-        handler: async (response) => {
-          try {
-            const verified = await verifySubscriptionPayment(
-              {
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature
-              },
-              session.access_token
-            )
-            onSubscribed(verified.subscription)
-          } catch (err) {
-            setError(err instanceof Error ? err.message : 'Payment verification failed.')
-          } finally {
-            setLoading(false)
-            window.setTimeout(() => {
-              window.close = originalClose
-            }, 1500)
-          }
-        },
-        modal: {
-          ondismiss: () => {
-            setLoading(false)
-            window.setTimeout(() => {
-              window.close = originalClose
-            }, 1500)
-          }
-        }
-      })
-
-      rzp.open()
+      const latest = await getSubscriptionStatus(session.access_token)
+      onSubscribed(latest)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to initiate payment.')
-      setLoading(false)
+      setError(err instanceof Error ? err.message : 'Unable to refresh subscription status.')
+    } finally {
+      setRefreshing(false)
     }
+  }
+
+  useEffect(() => {
+    const handleFocus = (): void => {
+      void refreshStatus()
+    }
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.access_token])
+
+  function handleOpenWebsite(): void {
+    window.open(WEBSITE_SUBSCRIPTION_URL, '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -154,12 +64,12 @@ export default function SubscriptionGate({
           </div>
           <div>
             <h2 className="text-lg font-semibold text-[#1c1c1c]">
-              {subscription?.active ? 'Active Monthly Plan' : 'Monthly Recharge Required'}
+              {subscription?.active ? 'Active Monthly Plan' : 'Monthly Subscription'}
             </h2>
             <p className="text-xs text-[#666666]">
               {subscription?.active
                 ? `${subscription.days_remaining} days remaining`
-                : 'Recharge ₹400/month to unlock WhatsApp auto-print & preview'}
+                : 'Log in on the PrintDesk website to purchase or renew your ₹400/month plan.'}
             </p>
           </div>
         </div>
@@ -182,23 +92,30 @@ export default function SubscriptionGate({
           </div>
         )}
 
-        <button
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1c1c1c] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#333333] disabled:opacity-60"
-          disabled={loading}
-          onClick={handlePayNow}
-          type="button"
-        >
-          <CreditCard size={16} />
-          {loading
-            ? 'Processing...'
-            : subscription?.active
-              ? 'Extend Plan (+30 Days for ₹400)'
-              : 'Pay ₹400 with Razorpay'}
-        </button>
+        <div className="space-y-2.5">
+          <button
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1c1c1c] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#333333]"
+            onClick={handleOpenWebsite}
+            type="button"
+          >
+            <ExternalLink size={16} />
+            {subscription?.active ? 'Manage Subscription on Website' : 'Buy / Renew on Website'}
+          </button>
+
+          <button
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d4d4d4] bg-white px-4 py-2.5 text-xs font-medium text-[#1c1c1c] transition hover:bg-[#f5f5f5] disabled:opacity-60"
+            disabled={refreshing}
+            onClick={refreshStatus}
+            type="button"
+          >
+            <RefreshCw className={refreshing ? 'animate-spin' : ''} size={14} />
+            {refreshing ? 'Checking status...' : 'Refresh Subscription Status'}
+          </button>
+        </div>
 
         <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#777777]">
           <ShieldCheck size={14} />
-          Secured by Razorpay • HMAC-SHA256 verified
+          Payments are securely processed on the PrintDesk website via Razorpay.
         </p>
       </div>
     </div>
