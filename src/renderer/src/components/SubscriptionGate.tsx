@@ -5,7 +5,7 @@ import { getAuthSession, getSubscriptionStatus, type SubscriptionStatus } from '
 export const WEBSITE_SUBSCRIPTION_URL =
   import.meta.env.VITE_WEBSITE_URL
     ? `${import.meta.env.VITE_WEBSITE_URL}/?page=subscription`
-    : 'http://localhost:5174/?page=subscription'
+    : 'https://printdesk.neuronexdevelopers.com/?page=subscription'
 
 interface SubscriptionGateProps {
   subscription: SubscriptionStatus | null
